@@ -105,10 +105,11 @@ paths:
       summary: Verify a challenge and issue tokens
       description: |
         Verifies the Ed25519 signature over the canonical byte string, consumes
-        the challenge, and returns a rotating token pair. A first successful
-        verification creates the user account. Invalid signatures return
-        `401 invalid_signature`; expired or reused challenges return
-        `401 challenge_expired`.
+        the challenge, and returns a rotating token pair for an existing
+        account. Unknown public keys return `404 not_registered`; create the
+        account once with `POST /api/v1/auth/register` first. Invalid signatures
+        return `401 invalid_signature`; expired or reused challenges return
+        `401 challenge_expired`. Banned accounts return `403 forbidden`.
       requestBody:
         required: true
         content:
@@ -136,6 +137,66 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/v1/auth/register:
+    post:
+      tags:
+        - Auth
+      operationId: registerAccount
+      summary: Create an account and issue tokens
+      description: |
+        Verifies a challenge signature for the supplied public key, creates the
+        account with the initial per-nest profile, consumes the invite when the
+        nest requires one, and returns a token pair. A public key registers
+        once per nest; use `/auth/verify` for later sessions.
+
+        `403 registration_closed` means the key may not register without an
+        invite. `403 invalid_invite` means the code is unknown, expired,
+        exhausted, or revoked. `409 already_registered` means the public key
+        already has an account. `409 username_taken` means the handle is in
+        use. Registration is rate-limited per source and public key.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '../schemas/nest/auth-register-request.yaml'
+      responses:
+        '201':
+          description: Account created and token pair issued.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+            Huginn-Spec-Version:
+              $ref: '#/components/headers/SpecVersion'
+            Cache-Control:
+              description: Always `no-store` for authentication responses.
+              schema:
+                type: string
+                const: no-store
+          content:
+            application/json:
+              schema:
+                $ref: '../schemas/nest/token-pair.yaml'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
         '413':
           $ref: '#/components/responses/PayloadTooLarge'
         '415':
@@ -290,6 +351,45 @@ components:
         Credentials are missing or unusable. Codes include `unauthorized`,
         `invalid_signature`, `challenge_expired`, `token_expired`, and
         `token_revoked`.
+      headers:
+        X-Request-Id:
+          $ref: '#/components/headers/RequestId'
+        Huginn-Spec-Version:
+          $ref: '#/components/headers/SpecVersion'
+      content:
+        application/json:
+          schema:
+            $ref: '../schemas/common/error.yaml'
+    Forbidden:
+      description: >-
+        The caller is identified but not permitted. Codes include `forbidden`,
+        `registration_closed`, and `invalid_invite`.
+      headers:
+        X-Request-Id:
+          $ref: '#/components/headers/RequestId'
+        Huginn-Spec-Version:
+          $ref: '#/components/headers/SpecVersion'
+      content:
+        application/json:
+          schema:
+            $ref: '../schemas/common/error.yaml'
+    NotFound:
+      description: >-
+        The resource does not exist or is hidden. Codes include `not_found` and
+        `not_registered`.
+      headers:
+        X-Request-Id:
+          $ref: '#/components/headers/RequestId'
+        Huginn-Spec-Version:
+          $ref: '#/components/headers/SpecVersion'
+      content:
+        application/json:
+          schema:
+            $ref: '../schemas/common/error.yaml'
+    Conflict:
+      description: >-
+        The request conflicts with current state. Codes include `conflict`,
+        `nonce_conflict`, `already_registered`, and `username_taken`.
       headers:
         X-Request-Id:
           $ref: '#/components/headers/RequestId'

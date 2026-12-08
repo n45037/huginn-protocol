@@ -152,7 +152,12 @@ Known codes and their HTTP status:
 | `token_expired` | 401 | Access or refresh token expired |
 | `token_revoked` | 401 | Token was revoked or refresh reuse was detected |
 | `forbidden` | 403 | Authenticated but not permitted |
+| `registration_closed` | 403 | Nest does not allow new accounts |
+| `invalid_invite` | 403 | Invite is unknown, expired, exhausted, or revoked |
 | `not_found` | 404 | Resource does not exist or is hidden |
+| `not_registered` | 404 | Public key has no account on this nest |
+| `already_registered` | 409 | Public key already has an account |
+| `username_taken` | 409 | Username is already in use on this nest |
 | `method_not_allowed` | 405 | Method is not supported for the path |
 | `conflict` | 409 | State conflict |
 | `nonce_conflict` | 409 | Idempotency nonce reused with different content |
@@ -216,8 +221,9 @@ Flow:
    key.
 4. The client sends the public key, challenge, and signature to
    `POST /api/v1/auth/verify`.
-5. The server verifies the signature, consumes the challenge, and returns a
-   token pair.
+5. For an existing account, the server verifies the signature, consumes the
+   challenge, and returns a token pair. A new public key registers once with
+   `POST /api/v1/auth/register`, using the same challenge and signature rules.
 
 Canonical signing bytes are the UTF-8 encoding of:
 
@@ -256,6 +262,36 @@ Rules:
   locally after logout regardless of the response.
 - A server MAY revoke all sessions for a user; the next authenticated request
   then fails with `401 token_revoked`.
+
+### 7.4 Registration
+
+Registration creates the account; verification authenticates an existing one.
+
+1. The client requests a challenge for its public key exactly as in 7.2.
+2. The client signs the canonical byte string and calls
+   `POST /api/v1/auth/register` with the public key, challenge, signature,
+   username, optional display name, and an invite code when required.
+3. The server verifies the signature and creates the account atomically.
+4. The response is `201` with the same token pair shape used by verify.
+
+Rules:
+
+- A public key has at most one account per nest. Registering an existing key
+  returns `409 already_registered`; the client then authenticates with
+  `POST /api/v1/auth/verify`.
+- If the nest allows open registration, `invite_code` MAY be omitted. If it
+  does not, a missing or unusable invite returns `403 registration_closed`;
+  an unknown, expired, exhausted, or revoked code returns `403 invalid_invite`.
+- An invite is consumed exactly once, atomically with account creation. A
+  failed registration MUST NOT consume it.
+- Usernames are case-insensitive, stored lowercase, and unique per nest. A
+  collision returns `409 username_taken`. The display name defaults to the
+  username.
+- Registration enforces the same challenge expiry, single-use, key binding, and
+  nest binding as verification.
+- Banned public keys cannot register or verify; both return `403 forbidden`.
+- Registration is rate-limited per source and per public key.
+- The returned access and refresh tokens follow 7.3.
 
 ## 8. Idempotency
 

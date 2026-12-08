@@ -39,6 +39,12 @@ fixtures:
       - fixtures/golden/nest/auth-challenge-response.json
     invalid:
       - fixtures/invalid/nest/auth-challenge-response-wrong-id-prefix.json
+  - schema: schemas/nest/auth-register-request.yaml
+    golden:
+      - fixtures/golden/nest/auth-register-request.json
+    invalid:
+      - fixtures/invalid/nest/auth-register-request-bad-username.json
+      - fixtures/invalid/nest/auth-register-request-bad-invite.json
   - schema: schemas/nest/auth-verify-request.yaml
     golden:
       - fixtures/golden/nest/auth-verify-request.json
