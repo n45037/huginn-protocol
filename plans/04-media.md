@@ -1,6 +1,6 @@
 # P04 — Media signaling
 
-Status: not started
+Status: complete
 Goal: define the v1 voice join/leave REST contract, the `VOICE_SIGNAL` gateway
 operation for SDP/ICE, ICE server and codec policy, and the media lifecycle
 around the P03 `voice.state` and `voice.speaking` dispatches, with fixtures and
@@ -56,7 +56,7 @@ Read first: `AGENTS.md`, `docs/PLAN.md`, `docs/PROGRESS.md`, `docs/gateway.md`,
   `voice_unavailable` to the error table; update the well-known and nest-info
   fixtures; update `docs/conventions.md`, `docs/permissions.md`, `README.md`,
   and `docs/PLAN.md`.
-- [ ] **Task 5 — Coverage, compatibility, and hand-off.** Cover every new
+- [x] **Task 5 — Coverage, compatibility, and hand-off.** Cover every new
   schema in `fixtures/manifest.yaml`, add negative fixtures for malformed
   sessions, signals, and codecs, update `CHANGELOG.md`,
   `docs/compatibility.md`, and `docs/PROGRESS.md`, run `make check`, and commit.

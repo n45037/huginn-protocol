@@ -7,7 +7,7 @@ implementations vendor them. It is updated with every release.
 
 | Spec version | Status | Tag | Notes |
 |---|---|---|---|
-| `1.0.0-draft` | draft | `spec-v1.0.0-draft` | P01 foundation plus the P02 auth/nest API and P03 gateway events working tree |
+| `1.0.0-draft` | draft | `spec-v1.0.0-draft` | P01 foundation plus the P02 auth/nest API, P03 gateway events, and P04 media signaling working tree |
 
 A draft may change between commits. Once a release tag is published, the tag is
 immutable and v1 is additive-only.
@@ -15,11 +15,12 @@ immutable and v1 is additive-only.
 ### Draft revision notes
 
 - The `spec-v1.0.0-draft` tag points at the P01 snapshot. It does **not**
-  include P02 or P03. Do not vendor the tag and expect registration, users,
-  roles, members, rooms, channels, messages, attachments, retention, or gateway
-  events.
-- The P02 and P03 working tree is untagged. Downstream repositories that vendor
-  it should pin the commit, not the P01 tag, until a new draft tag is published.
+  include P02, P03, or P04. Do not vendor the tag and expect registration,
+  users, roles, members, rooms, channels, messages, attachments, retention,
+  gateway events, or voice signaling.
+- The P02, P03, and P04 working tree is untagged. Downstream repositories that
+  vendor it should pin the commit, not the P01 tag, until a new draft tag is
+  published.
 - P02 adds an explicit registration step. `POST /api/v1/auth/verify` now
   authenticates existing accounts only; an unknown public key returns
   `404 not_registered`. Clients must call `POST /api/v1/auth/register` once.
@@ -41,6 +42,18 @@ immutable and v1 is additive-only.
 - The wire event name for retention pruning is `messages.pruned`. Uppercase
   planning labels such as `MESSAGES_PRUNED` are descriptive only and MUST NOT be
   sent as `d.event` values.
+- P04 adds the voice session REST contract and the `VOICE_SIGNAL` gateway
+  operation. Both are additive and feature-gated by `media` and `voice`;
+  `video` gates video and screen tracks. Older clients ignore the new endpoints
+  and never send `VOICE_SIGNAL`.
+- P04 adds optional fields to `voice.state`: `voice_session_id`, `self_video`,
+  and `self_stream`. The P03 required fields are unchanged, and the payload is
+  now the shared REST `VoiceState` object.
+- P04 adds permission bits 12 (`MUTE_MEMBERS`) and 13 (`DEAFEN_MEMBERS`) and
+  the `voice_unavailable` error code. Older clients that do not know the bits
+  preserve them and ignore them.
+- P04 does not add a `VOICE_STATE` gateway op. Voice state changes are REST and
+  fan out as `voice.state`; SDP and ICE travel in `VOICE_SIGNAL`.
 
 ## Implementation matrix
 

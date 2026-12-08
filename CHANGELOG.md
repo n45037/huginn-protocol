@@ -42,6 +42,23 @@ A published tag is immutable.
 - Gateway documentation for event sequencing, authorization, fan-out,
   self-events, ephemeral events, retention pruning, presence, and voice-state
   scope.
+- `docs/media.md` defining voice session lifecycle, `VOICE_SIGNAL` signaling,
+  SDP/ICE/DTLS profile, codec policy, moderation, security, and failure
+  handling.
+- Voice REST contract: `GET/POST/PATCH/DELETE
+  /api/v1/channels/{channel_id}/voice` and `PATCH
+  /api/v1/channels/{channel_id}/voice/{user_id}`, with `voice-session`,
+  `voice-roster`, `voice-state`, `voice-join-request`, `voice-update-request`,
+  `voice-moderation-request`, `ice-server`, and `voice-media-policy` schemas.
+- `VOICE_SIGNAL` gateway message and payload schema for offers, answers,
+  trickle ICE, and server errors, exposed through AsyncAPI send and receive
+  operations.
+- `MUTE_MEMBERS` (bit 12) and `DEAFEN_MEMBERS` (bit 13) permission bits, and
+  the `voice_unavailable` error code.
+- Optional additive `voice.state` fields `voice_session_id`, `self_video`, and
+  `self_stream`; the payload is the shared REST `VoiceState` object.
+- Golden and negative fixtures for every voice schema and `VOICE_SIGNAL`
+  variant.
 
 ### Changed
 
@@ -60,9 +77,16 @@ A published tag is immutable.
   lifecycle remains canonical. Unknown event types remain ignorable.
 - The retention-prune wire event is `messages.pruned`. Uppercase planning labels
   such as `MESSAGES_PRUNED` are not wire values.
+- P04 is additive to the v1 REST and gateway surface. `voice.state` keeps its
+  P03 required fields and only adds optional fields. `VOICE_SIGNAL` is a new
+  gateway op, but it is feature-gated: a client sends it only after a voice
+  join and only when the nest advertises media.
+- P04 does not define a `VOICE_STATE` gateway op. Joining, updating, and
+  leaving voice are REST operations; roster changes are `voice.state`
+  dispatches. The master-plan `VOICE_STATE` sketch is descriptive only.
 - The `spec-v1.0.0-draft` tag remains an immutable P01 snapshot. It does not
-  include P02 or P03. A new tag is published after review when the draft is
-  released.
+  include P02, P03, or P04. A new tag is published after review when the draft
+  is released.
 
 ## [1.0.0-draft] - 2026-12-08
 

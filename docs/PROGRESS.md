@@ -4,78 +4,75 @@ Updated: 2026-12-08 by OpenCode
 
 ## Hand-off
 
-- **Last session:** 2026-12-08 — completed P03 (gateway) end to end.
-- **Current chunk:** P03 — complete. **Next chunk:** P04 — Media signaling. The
-  chunk file `plans/04-media.md` is **not materialized**. Materialize it from
+- **Last session:** 2026-12-08 — completed P04 (media signaling) end to end.
+- **Current chunk:** P04 — complete. **Next chunk:** P05 — Flock API. The
+  chunk file `plans/05-flock.md` is **not materialized**. Materialize it from
   `/Users/killer-whale/.opencode/plan/huginn-master-plan.md` or the chunk index
-  before writing media schemas.
+  before writing flock schemas.
 - **Validation:** `make check` is green. It runs:
-  - `make lint`: parses 77 YAML and 134 JSON files, checks relative Markdown
+  - `make lint`: parses 86 YAML and 162 JSON files, checks relative Markdown
     links, verifies 4 AGPL source headers, and checks that `SPEC_VERSION`
     matches both specs and the well-known fixture.
   - `make validate`: Redocly OpenAPI lint and AsyncAPI parser validation.
-  - `make fixtures`: 72 golden and 60 invalid fixtures across 72 schemas, with
+  - `make fixtures`: 85 golden and 75 invalid fixtures across 81 schemas, with
     coverage enforcement.
 - **What works:**
-  - P01 and P02 remain intact: conventions, discovery, auth, nest info, gateway
+  - P01–P03 remain intact: conventions, discovery, auth, nest info, gateway
     lifecycle, REST auth/users/roles/members/settings/retention/rooms/channels/
-    messages/embeds/reactions/attachments, and their fixtures.
-  - P03 adds `READY.d.session_id`, a required opaque diagnostic identifier. It
-    is not a credential and is not used for resume.
-  - P03 adds 22 complete-dispatch event schemas under
-    `schemas/gateway/events/`: `message.create`, `message.update`,
-    `message.delete`, `reaction.add`, `reaction.remove`, `typing.start`,
-    `messages.pruned`, `room.create`, `room.update`, `room.delete`,
-    `channel.create`, `channel.update`, `channel.delete`, `member.add`,
-    `member.update`, `member.remove`, `role.create`, `role.update`,
-    `role.delete`, `presence.update`, `voice.state`, and `voice.speaking`.
-  - Each event schema validates the complete `DISPATCH` message by combining the
-    generic envelope with an event-name `const` and a typed `d.data`. Every
-    event has a golden fixture and a negative fixture.
-  - `docs/events.md` is the canonical event catalog: naming, sequencing,
-    delivery, authorization, self-events, ephemeral events, the catalog table,
-    the schema map, and per-event semantics.
-  - `asyncapi/gateway.v1.yaml` now has a message for every known event, an
-    `x-event-type` extension, and all events listed under the `sendDispatch`
-    operation.
-  - `docs/messages.md`, `docs/retention.md`, `docs/gateway.md`, `README.md`,
-    `docs/compatibility.md`, `docs/PLAN.md`, and `CHANGELOG.md` describe the
-    P03 surface.
-  - Chunk file `plans/03-gateway.md` is materialized and all task boxes are
+    messages/embeds/reactions/attachments, and 22 dispatch event schemas.
+  - P04 adds `docs/media.md`: voice session lifecycle, join/update/leave/
+    roster/moderation, `VOICE_SIGNAL`, SDP/ICE/DTLS profile, Opus/video codec
+    policy, permissions, security, failure handling, and versioning.
+  - P04 adds 8 nest voice schemas: `voice-state`, `voice-session`,
+    `voice-roster`, `voice-join-request`, `voice-update-request`,
+    `voice-moderation-request`, `ice-server`, and `voice-media-policy`.
+  - P04 adds the `voice.state` P03 event payload as the shared REST
+    `VoiceState` object and three optional fields: `voice_session_id`,
+    `self_video`, and `self_stream`.
+  - P04 adds `schemas/gateway/voice-signal.yaml` with offer, answer, ICE, and
+    error variants, plus five golden and six invalid fixtures.
+  - `openapi/nest.v1.yaml` has 45 operations and a new `Voice` tag:
+    `GET/POST/PATCH/DELETE /api/v1/channels/{channel_id}/voice` and `PATCH
+    /api/v1/channels/{channel_id}/voice/{user_id}`.
+  - `asyncapi/gateway.v1.yaml` has a `voiceSignal` message with send and
+    receive operations.
+  - `MUTE_MEMBERS` (bit 12) and `DEAFEN_MEMBERS` (bit 13) are documented in
+    `docs/permissions.md` with endpoint rules.
+  - `voice_unavailable` is in the error table and maps to `503`.
+  - `docs/gateway.md` documents `VOICE_SIGNAL`, the rejected `VOICE_STATE` op,
+    signaling limits, and the media versioning rule.
+  - `docs/events.md` section 12 documents the shared `VoiceState` payload and
+    the no-resume voice lifecycle.
+  - `README.md`, `docs/PLAN.md`, `docs/compatibility.md`, and `CHANGELOG.md`
+    describe the P04 surface.
+  - Chunk file `plans/04-media.md` is materialized and all task boxes are
     checked.
-  - Commits: `6bb9ef7` (lifecycle/catalog foundation), `ba14a48` (message,
-    reaction, typing, prune events), `a3a4e10` (structure/member/presence/voice
-    events), `1b006ee` (AsyncAPI/docs), and the hand-off commit.
+  - Commits: `37af91b` (media architecture docs), `351e6d5` (voice REST
+    contract), `1fa8835` (`VOICE_SIGNAL` and cross-links), and the hand-off
+    commit.
 - **What is missing or inconsistent:**
-  - P04 is not started. Media signaling, the client voice-signal operation,
-    SDP/ICE payloads, codec policy, and speaking/voice-state integration are
-    still undefined. P03 defines only the `voice.state` and `voice.speaking`
-    dispatches.
-  - There is no `nest.update` gateway event. The owner-only
-    `PATCH /api/v1/nest` changes nest metadata but clients learn about it only
-    through REST. Add an additive event later if the client needs live updates.
-  - `READY` does not include initial room/channel/role/member/presence/voice
-    snapshots. Clients fetch REST state after `READY`; the gateway sends
-    post-`READY` `presence.update` and `voice.state` events as initial state.
-    Decide whether a future additive READY snapshot is worth the duplication.
-  - `voice.state` has no `voice_session_id`, device, or media fields. P04 may
-    add them additively.
-  - `openapi/flock.v1.yaml` and all flock schemas are missing (P05).
-  - `docs/media.md`, `docs/errors.md`, `docs/versioning.md`, and the ADRs in
-    `docs/adr/` are still not written. Their behavior is partly covered by
-    `docs/conventions.md`.
+  - P05 is not started. `openapi/flock.v1.yaml`, all flock schemas, flock
+    fixtures, and the signed registration/search/admin contract are missing.
+  - `docs/errors.md`, `docs/versioning.md`, and the ADRs in `docs/adr/` are
+    still not written. Their behavior is partly covered by
+    `docs/conventions.md` and `docs/compatibility.md`.
   - Codegen and the downstream compatibility harness are P06. Downstream
     repositories still have no vendored snapshot.
   - The `spec-v1.0.0-draft` tag points at the P01 snapshot and does **not**
-    include P02 or P03. The current working tree is untagged.
+    include P02, P03, or P04. The current working tree is untagged.
   - `SPEC_VERSION` remains `1.0.0-draft`; no new tag was published.
+  - Video and screen-share codec behavior is documented for forward
+    compatibility but `features.video` is false in the fixtures and no video
+    endpoints exist. That is deliberate for the first release.
+  - TURN deployment guidance is operator-facing prose only; there is no
+    protocol field for relay region or provider policy beyond `ice_servers`.
 - **Traps:**
   - v1 is additive-only. Never remove or rename a field, endpoint, opcode,
     event, close code, or error code. Breaking changes require v2.
   - `spec-v1.0.0-draft` is immutable. Do not move, delete, or re-tag it. A new
-    tag must be published for the P03 working tree or any later release.
+    tag must be published for the P04 working tree or any later release.
   - Because the published tag is P01-only, downstream repositories must vendor
-    the P03 commit, not the tag, until a new tag is published. Do not point them
+    the P04 commit, not the tag, until a new tag is published. Do not point them
     at the old tag.
   - `SPEC_VERSION` must match `info.version` in `openapi/nest.v1.yaml`,
     `info.version` in `asyncapi/gateway.v1.yaml`, and `spec_version` in
@@ -85,7 +82,7 @@ Updated: 2026-12-08 by OpenCode
     `404 not_registered` for an unknown key. This is a draft-only refinement.
   - Every schema needs at least one golden fixture in
     `fixtures/manifest.yaml`. `make fixtures` fails on an uncovered schema,
-    including event schemas.
+    including event and voice schemas.
   - JSON Schema files intentionally have no `$id`. Relative file refs are
     resolved against the file path by the fixture runner. Event schemas live in
     `schemas/gateway/events/`, so the envelope ref is `../dispatch.yaml` and
@@ -102,23 +99,29 @@ Updated: 2026-12-08 by OpenCode
     `INVALID_SESSION` opcodes. Resume is `IDENTIFY.d.resume_token`; acceptance
     is `READY.d.resumed`; heartbeat acknowledgement is a client `HEARTBEAT`;
     failures use close codes.
-  - Every dispatch consumes a per-user sequence number, including typing,
-    presence, and voice. `READY` and heartbeats do not. Clients must ignore
-    unknown events and still advance their sequence.
-  - `messages.pruned` is one event per affected channel per retention batch. A
-    null `before_message_id` clears the channel cache; otherwise it is the
-    oldest surviving message after the batch. Clients must not sort by message
-    ID to find the boundary.
-  - Presence and voice events that establish initial state are sent after
-    `READY`. A member with no `presence.update` is offline. A null
-    `voice.state.channel_id` means the member left voice.
-  - `member.update` also covers embedded user-profile changes such as display
-    name and avatar, so there is no separate `user.update` event in P03.
-  - OpenAPI `examples` must not `$ref` raw fixture JSON as an Example Object;
-    use `externalValue`, an inline `value`, or no example.
-  - The AsyncAPI License Object has no `identifier` field. Use `name` and
-    `url`. The document is AsyncAPI 3.1; OpenAPI is 3.1; JSON Schema is
-    2020-12.
+  - P04 deliberately does **not** add a `VOICE_STATE` gateway op. Voice state
+    is REST (`/api/v1/channels/{channel_id}/voice`) and fans out as the
+    `voice.state` dispatch. `VOICE_SIGNAL` is SDP/ICE only and must not mutate
+    roster state.
+  - `VOICE_SIGNAL` is not a dispatch: it consumes no sequence number, is never
+    replayed by resume, and must not be queued unboundedly. It is feature-gated
+    by `features.media`/`features.voice` and the `media.v1` capability.
+  - The client is the polite peer and the server is impolite in perfect
+    negotiation. v1 `VoiceSession.polite` is true; clients honor the field.
+  - Voice sessions do not resume. A gateway reconnect, nest restart, or session
+    move ends the session; the client joins again.
+  - A member has at most one voice session per nest in v1. Joining another
+    channel moves the member and invalidates the old `voice_session_id`.
+  - TURN credentials and SDP bodies are sensitive. They must not appear in
+    `DISPATCH` events, logs, or fixtures with real values.
+  - `ice-server.yaml` uses an `if`/`then` that repeats the `username` and
+    `credential` property definitions inside `then`. Redocly warns if `then`
+    requires properties that are not defined in the same subschema; do not
+    remove the repeated definitions.
+  - The voice endpoints return `404` for hidden channels, not `403`, and
+    `DELETE` is idempotent after the visibility check.
+  - `POST /voice` returns `201` for a new session and `200` for an unchanged
+    rejoin; clients must accept both.
   - Permission values are unsigned 64-bit integers encoded as **decimal
     strings**. Do not send them as JSON numbers.
   - The default `@everyone` role cannot be deleted; role delete returns
@@ -151,26 +154,27 @@ Updated: 2026-12-08 by OpenCode
   - `make release` — tag `SPEC_VERSION`; manual after review.
   - `git tag -l` — confirm published spec tags.
 - **Open questions / downstream gaps:**
-  - Decide the next release identifier. P02 and P03 are additive, so
+  - Decide the next release identifier. P02, P03, and P04 are additive, so
     `spec-v1.1.0-draft` is reasonable; alternatively keep drafting through P05
     and tag a larger draft. Do not reuse `spec-v1.0.0-draft`.
-  - Materialize `plans/04-media.md`. It must add the voice join/leave REST
-    contract, the client-to-server voice-signal operation, SDP/ICE payloads,
-    codec policy, and any `voice_session_id` or device fields without
-    redefining the P03 `voice.state` event.
-  - Confirm the P03 event names, `session_id` format, presence status values,
-    and voice-state fields with nest and client implementers before they
-    implement against the draft.
-  - Decide whether to add a `nest.update` gateway event for owner metadata
-    changes.
-  - Decide whether `READY` should carry an initial state snapshot or whether
-    post-`READY` events plus REST remain the model.
-  - Confirm `messages.pruned` boundary semantics against client cache design.
+  - Materialize `plans/05-flock.md`. It must add the flock well-known document,
+    the challenge/signature registration flow, listing and search, detail,
+    reports, and admin moderation, without importing nest-only behavior.
+  - Confirm the `voice_session_id` format, `VOICE_SIGNAL` `negotiation_id`
+    length, and perfect-negotiation roles with nest and client implementers.
+  - Decide whether video is required for the first public release. `features.video`
+    is false in fixtures and the video codec policy is forward-compatible only.
+  - Confirm the `MUTE_MEMBERS` and `DEAFEN_MEMBERS` bit assignments do not
+    collide with any downstream draft.
+  - Decide whether `voice.state` should gain a `session_started_at` or
+    `connected_at` field for UI ordering. It is optional and additive.
+  - Confirm the exact SDP profile requirements against Pion v4 and webrtc-rs
+    before marking the media contract stable.
   - Confirm presence aggregation for multiple devices per user.
-  - Should the nine ADRs listed in `docs/PLAN.md` be written during P04 or in a
+  - Should the nine ADRs listed in `docs/PLAN.md` be written during P05 or in a
     dedicated pass? `docs/adr/` is empty.
-  - `docs/errors.md`, `docs/versioning.md`, and `docs/media.md` are planned but
-    still missing. Do not invent behavior that belongs there in schemas.
+  - `docs/errors.md` and `docs/versioning.md` are planned but still missing. Do
+    not invent behavior that belongs there in schemas.
   - Do downstream repositories want committed generated types (P06) or local
     generation?
   - Confirm the explicit registration split and `404 not_registered` behavior
@@ -186,20 +190,40 @@ Updated: 2026-12-08 by OpenCode
 
 | Item | State |
 |---|---|
-| Git repository | `main`, commits through P03, pushed to `origin` |
+| Git repository | `main`, commits through P04, pushed to `origin` |
 | Spec version | `1.0.0-draft` |
 | Draft tag | `spec-v1.0.0-draft` (P01 snapshot only) |
-| OpenAPI nest spec | v1 draft: 40 operations across discovery, auth, users, roles, members, nest settings, retention, rooms, channels, messages, reactions, attachments |
+| OpenAPI nest spec | v1 draft: 45 operations across discovery, auth, users, roles, members, nest settings, retention, rooms, channels, messages, reactions, attachments, voice |
 | OpenAPI flock spec | missing |
-| AsyncAPI gateway spec | v1 draft: HELLO, IDENTIFY, READY, HEARTBEAT, DISPATCH, plus 22 event messages |
-| JSON Schemas | 72: 5 common, 40 nest, 27 gateway |
-| Fixtures | 132: 72 golden, 60 invalid |
+| AsyncAPI gateway spec | v1 draft: HELLO, IDENTIFY, READY, HEARTBEAT, VOICE_SIGNAL, DISPATCH, plus 22 event messages |
+| JSON Schemas | 81: 5 common, 48 nest, 28 gateway |
+| Fixtures | 160: 85 golden, 75 invalid |
 | Validation | `make check` green from clean install |
 | CI | GitHub Actions `Check` workflow |
-| Current chunk | P03 complete |
-| Next chunk | P04 media signaling; `plans/04-media.md` not materialized |
+| Current chunk | P04 complete |
+| Next chunk | P05 flock API; `plans/05-flock.md` not materialized |
 
 ## Session log
+
+### 2026-12-08 — P04 media signaling
+- Materialized `plans/04-media.md` from the master plan.
+- Added `docs/media.md` covering voice lifecycle, signaling, SDP/ICE/DTLS,
+  codec policy, permissions, security, failure behavior, and versioning.
+- Added `VOICE_SIGNAL` to `docs/gateway.md` and documented the decision not to
+  add a `VOICE_STATE` gateway op.
+- Added 8 voice REST schemas, the `Voice` tag, and 5 voice operations to
+  `openapi/nest.v1.yaml`.
+- Moved `voice.state` onto the shared `VoiceState` object and added optional
+  `voice_session_id`, `self_video`, and `self_stream`.
+- Added the `VOICE_SIGNAL` schema and AsyncAPI send/receive operations.
+- Added `MUTE_MEMBERS` and `DEAFEN_MEMBERS`, the `voice_unavailable` error, and
+  the media/voice/video feature flags.
+- Added 13 golden and 15 invalid fixtures and updated the manifest.
+- Updated `CHANGELOG.md`, `docs/compatibility.md`, `docs/PLAN.md`, and
+  `README.md`.
+- Commits: `37af91b` (media docs), `351e6d5` (voice REST), `1fa8835`
+  (`VOICE_SIGNAL`), and the hand-off commit.
+- Pushed `main` to `origin`.
 
 ### 2026-12-08 — P03 gateway
 - Materialized `plans/03-gateway.md` from the master plan.
