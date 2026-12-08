@@ -153,7 +153,7 @@ Updated: 2026-12-08 by OpenCode
 
 | Item | State |
 |---|---|
-| Git repository | `main`, commits through P02, local only until pushed |
+| Git repository | `main`, commits through P02, pushed to `origin` |
 | Spec version | `1.0.0-draft` |
 | Draft tag | `spec-v1.0.0-draft` (P01 snapshot only) |
 | OpenAPI nest spec | v1 draft: 40 operations across discovery, auth, users, roles, members, nest settings, retention, rooms, channels, messages, reactions, attachments |
@@ -187,7 +187,8 @@ Updated: 2026-12-08 by OpenCode
   README for the new surface.
 - Commits: `67bb7de` (chunk file), `17fa80e` (registration),
   `3cc1cf2` (profiles/roles/members/retention), `3747227` (rooms/channels),
-  `9184358` (messages/attachments), plus the Task 5 commit.
+  `9184358` (messages/attachments), and `c6c1f7d` (fixtures/hand-off).
+- Pushed `main` to `origin`.
 
 ### 2026-12-08 — P01 spec foundation
 - Added the repository skeleton, `CHANGELOG.md`, and `SPEC_VERSION`.
