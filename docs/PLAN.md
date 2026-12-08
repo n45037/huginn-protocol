@@ -156,11 +156,11 @@ Create ADRs in `docs/adr/` for:
   contract runner, and CI jobs for snapshots and codegen.
 - P07 is in progress: the consolidated error catalog, the nine ADRs, the v1
   decision record, the adoption guide, and the `1.0.0-rc.1` release candidate.
-- The `spec-v1.0.0-draft` tag remains a P01 snapshot. The P02–P06 working tree is
-  untagged and `SPEC_VERSION` is still `1.0.0-draft`; publish a new tag after
-  review. `make release-check` currently refuses `1.0.0-draft` because that tag
-  already exists, which is the intended gate.
+- The `spec-v1.0.0-draft` tag remains a P01 snapshot. `SPEC_VERSION` is now
+  `1.0.0-rc.1`, and the immutable RC tag is created after the final checks.
 - No downstream snapshot exists yet. Downstream repositories should vendor the
-  P06 commit, not the P01 tag, until a new tag is published.
-- Remaining documentation gaps: `docs/errors.md`, `docs/adr/`, and a final
-  release identifier decision. These are release-review work, not a new chunk.
+  `1.0.0-rc.1` snapshot, not the P01 tag or an intermediate commit.
+- Stable `1.0.0` is blocked on the P08 adoption gate: all three implementations
+  vendor the RC snapshot and pass the contract check.
+- `docs/errors.md` and `docs/adr/` are complete. No planned documentation gap
+  remains; any future gap is implementation feedback and starts a new chunk.

@@ -10,7 +10,7 @@
         "gaming",
         "community"
       ],
-      "spec_version": "1.0.0-draft",
+      "spec_version": "1.0.0-rc.1",
       "public_key": "11qYAYKxCrfVS_7TyWQHOg7hcvPapiMlrwIaaPcHURo",
       "api": {
         "versions": [

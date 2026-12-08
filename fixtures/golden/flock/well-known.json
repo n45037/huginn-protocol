@@ -1,5 +1,5 @@
 {
-  "spec_version": "1.0.0-draft",
+  "spec_version": "1.0.0-rc.1",
   "flock": {
     "name": "Example Flock",
     "description": "A test-only public directory.",

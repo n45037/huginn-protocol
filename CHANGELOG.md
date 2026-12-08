@@ -8,8 +8,25 @@ A published tag is immutable.
 
 ## [Unreleased]
 
+## [1.0.0-rc.1] - 2026-12-08
+
 ### Added
 
+- `docs/errors.md` consolidating the REST error envelope and catalog, gateway
+  close codes, `VOICE_SIGNAL` error codes, rate-limit behavior, request IDs, and
+  `details` shapes. `docs/conventions.md`, `docs/gateway.md`, and
+  `docs/media.md` now link to it instead of duplicating the tables.
+- Nine ADRs under `docs/adr/` with an index: wire model, schema toolchain,
+  identifiers, identity and token rotation, pagination, gateway sessions,
+  errors and request IDs, compatibility, and media signaling.
+- The accepted v1 decisions for nest key rotation, flock health checks and
+  report retention, presence aggregation, voice and video scope, mentions,
+  attachment URLs, reaction encoding, registration, and flock federation/audit
+  scope.
+- `docs/adoption.md` with the downstream snapshot, manifest, contract-check, and
+  stable-release gate.
+- `docs/versioning.md` release-candidate rules and the immutable
+  `spec-v1.0.0-rc.1` candidate tag.
 - Explicit registration contract: `POST /api/v1/auth/register`, the
   registration request schema, and the `registration_closed`, `invalid_invite`,
   `not_registered`, `already_registered`, and `username_taken` error codes.
@@ -99,8 +116,8 @@ A published tag is immutable.
 
 ### Compatibility
 
-- P02 is additive to the v1 REST surface. `SPEC_VERSION` stays
-  `1.0.0-draft`.
+- P02 is additive to the v1 REST surface and is included in
+  `1.0.0-rc.1`.
 - P03 is additive to the v1 gateway surface. It does not add the
   `RESUME`, `RESUMED`, `HEARTBEAT_ACK`, or `INVALID_SESSION` opcodes; the P01
   lifecycle remains canonical. Unknown event types remain ignorable.
@@ -137,9 +154,15 @@ A published tag is immutable.
 - Generated Go and Rust types are structural aids and are not committed here.
   The JSON Schemas remain normative, and a codegen limitation is not a license
   to weaken a schema.
+- P07 is documentation and decision work. It adds no wire schema change; it
+  consolidates errors, records the ADRs and v1 defaults, adds the adoption
+  guide, and updates the flock well-known example to the documented 300-second
+  health-check interval.
+- `1.0.0-rc.1` is the first vendorable tag. It includes P02–P07. The stable
+  `1.0.0` tag is gated on all three implementations vendoring the RC snapshot
+  and passing the contract check.
 - The `spec-v1.0.0-draft` tag remains an immutable P01 snapshot. It does not
-  include P02, P03, P04, P05, or the P06 tooling. A new tag is published after
-  review when the draft is released.
+  include P02–P07. Do not move it, delete it, or reuse the identifier.
 
 ## [1.0.0-draft] - 2026-12-08
 

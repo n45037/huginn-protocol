@@ -10,7 +10,7 @@ info:
     All IDs, keys, tokens, and hostnames in examples are test-only values.
     Behavioral rules that JSON Schema cannot express live in
     `docs/conventions.md`.
-  version: 1.0.0-draft
+  version: 1.0.0-rc.1
   license:
     name: AGPL-3.0-or-later
     identifier: AGPL-3.0-or-later

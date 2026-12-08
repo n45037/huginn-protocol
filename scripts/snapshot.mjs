@@ -50,16 +50,10 @@ for (const directory of contractDirectories) {
     sourceFiles.push(file);
   }
 }
-for (const entry of (await readdir(path.join(root, 'docs'), { withFileTypes: true })).sort((a, b) =>
-  a.name.localeCompare(b.name),
-)) {
-  if (
-    entry.isFile() &&
-    entry.name.endsWith('.md') &&
-    !excludedDocs.has(entry.name) &&
-    !entry.name.startsWith('.')
-  ) {
-    sourceFiles.push(path.join('docs', entry.name));
+for (const file of await walk(path.join(root, 'docs'), 'docs')) {
+  const basename = path.basename(file);
+  if (file.endsWith('.md') && !excludedDocs.has(basename) && !basename.startsWith('.')) {
+    sourceFiles.push(file);
   }
 }
 sourceFiles.sort();

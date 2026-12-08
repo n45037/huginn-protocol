@@ -127,6 +127,10 @@ Current snapshot status:
 | `huginn-client` | none | no | no | not running |
 | `huginn-flock` | none | no | no | not running |
 
+The protocol repository publishes `1.0.0-rc.1` but does not record it as
+adopted on behalf of any downstream repository. Adoption is recorded only after
+that repository's CI passes the contract check.
+
 `1.0.0-rc.1` is the first vendorable release tag. Downstream repositories
 vendor its complete snapshot, record the manifest hash and source commit, and
 run the contract check in CI. `1.0.0` is cut only after the adoption gate in
