@@ -56,6 +56,8 @@ P02, P03, P04, or P05.
   deprecation, and the release checklist.
 - [Codegen](docs/codegen.md): generated Go and Rust wire types, the supported
   schema subset, and the fixture conformance test.
+- [Contracts](docs/contracts.md): spec snapshots, manifest hashes, and the
+  downstream contract-check flow.
 - [Plan](docs/PLAN.md): repository roadmap and chunk index.
 
 ## Repository layout
@@ -96,6 +98,9 @@ automatically when dependencies are missing or out of date.
 | `make check` | All of the above |
 | `make codegen` | Generate Go and Rust wire types into `dist/codegen/` |
 | `make codegen-check` | Verify deterministic output and compile both languages |
+| `make snapshot` | Build a hash-manifested spec snapshot in `dist/spec-snapshot/` |
+| `make snapshot-check` | Build and verify the snapshot with the contract runner |
+| `make contract-check` | Verify a vendored spec with `SPEC_DIR=<path>` |
 | `make release-check` | Verify versions, changelog, and tag availability |
 | `make release` | Tag `SPEC_VERSION` after a reviewed, clean release |
 

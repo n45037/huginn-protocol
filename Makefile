@@ -18,7 +18,7 @@ SHELL := /bin/sh
 NODE ?= node
 NPM ?= npm
 
-.PHONY: install lint validate fixtures check codegen codegen-check release-check release
+.PHONY: install lint validate fixtures check codegen codegen-check snapshot snapshot-check contract-check release-check release
 
 node_modules/.stamp: package.json package-lock.json
 	$(NPM) ci --no-audit --no-fund
@@ -44,6 +44,19 @@ codegen-check: codegen
 	$(NODE) scripts/codegen.mjs --check
 	cd dist/codegen/go && go build ./...
 	cd dist/codegen/rust && cargo test --quiet
+
+snapshot: node_modules/.stamp
+	$(NODE) scripts/snapshot.mjs
+
+snapshot-check: snapshot
+	$(NODE) scripts/contract-check.mjs --spec dist/spec-snapshot
+
+contract-check: node_modules/.stamp
+	@if [ -z "$(SPEC_DIR)" ]; then \
+		echo "contract-check: set SPEC_DIR to a vendored specification directory" >&2; \
+		exit 1; \
+	fi
+	$(NODE) scripts/contract-check.mjs --spec "$(SPEC_DIR)"
 
 release-check: node_modules/.stamp
 	$(NODE) scripts/release-check.mjs
