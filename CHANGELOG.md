@@ -8,6 +8,8 @@ A published tag is immutable.
 
 ## [Unreleased]
 
+## [1.0.0-draft] - 2026-12-08
+
 ### Added
 
 - Repository skeleton: README, changelog, `SPEC_VERSION`, and validation
@@ -25,7 +27,5 @@ A published tag is immutable.
   DISPATCH, plus `docs/gateway.md` lifecycle, heartbeat, resume, and close-code
   rules.
 - Gateway schemas and golden/invalid fixtures.
-
-## [1.0.0-draft] - 2026-12-08
-
-- Initial draft of the wire contract.
+- Pinned validation toolchain: Ajv 2020-12 fixture runner, AsyncAPI parser,
+  Redocly OpenAPI lint, repository linting, `make check`, and GitHub Actions.

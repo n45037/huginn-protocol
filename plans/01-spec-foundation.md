@@ -1,6 +1,6 @@
 # P01 — Spec foundation
 
-Status: not started
+Status: complete
 Goal: create the protocol repository skeleton, define conventions, and produce the first validated OpenAPI and AsyncAPI drafts for downstream repos to vendor.
 Prerequisites: none. This is the first chunk.
 Read first: `AGENTS.md`, `docs/PLAN.md`, this file.
@@ -11,7 +11,7 @@ Read first: `AGENTS.md`, `docs/PLAN.md`, this file.
 - [x] **Task 2 — Conventions.** Write `docs/conventions.md`: ID formats and prefixes, RFC 3339 timestamps, cursor pagination, error envelope, auth headers, idempotency nonces, request IDs, unknown-field handling, and version negotiation.
 - [x] **Task 3 — Nest OpenAPI skeleton.** Write `openapi/nest.v1.yaml` covering the well-known document, auth challenge/verify, refresh/logout, and nest info. Use shared schemas from `schemas/common/` and `schemas/nest/`. Do not invent endpoints beyond the approved plan.
 - [x] **Task 4 — Gateway AsyncAPI skeleton.** Write `asyncapi/gateway.v1.yaml` with HELLO, IDENTIFY, READY, HEARTBEAT, and DISPATCH, plus the heartbeat and reconnect semantics in `docs/gateway.md`.
-- [ ] **Task 5 — Validation and CI.** Add JSON Schema validation, golden and invalid fixtures for every defined shape, a Makefile (`lint`, `validate`, `fixtures`, `check`), and GitHub Actions. Tag `spec-v1.0.0-draft` after `make check` passes.
+- [x] **Task 5 — Validation and CI.** Add JSON Schema validation, golden and invalid fixtures for every defined shape, a Makefile (`lint`, `validate`, `fixtures`, `check`), and GitHub Actions. Tag `spec-v1.0.0-draft` after `make check` passes.
 
 ## Acceptance criteria
 

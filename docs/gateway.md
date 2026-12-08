@@ -93,9 +93,9 @@ them from each `HELLO`.
   reject a connection because of one.
 - `resume_token`, when present, requests replay of missed events. See section 7.
 
-The gateway MUST validate the token before sending `READY`. An expired token
-closes with `4002`. A token that has been revoked closes with `4010` when the
-revocation happens after `READY`.
+The gateway MUST validate the token before sending `READY`. An expired or
+revoked token closes with `4002`. A token revoked while the session is live
+closes with `4010`.
 
 ## 5. READY
 

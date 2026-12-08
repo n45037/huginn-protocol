@@ -23,7 +23,7 @@ properties:
       gateway_version:
         type: string
         description: Gateway protocol version selected by the server.
-        pattern: '^\d+$'
+        pattern: '^[1-9]\d*$'
       heartbeat_interval_ms:
         type: integer
         minimum: 1000

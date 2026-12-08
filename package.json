@@ -1,0 +1,25 @@
+{
+  "name": "huginn-protocol",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Validation and fixture tooling for the Huginn protocol contract",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "lint": "node scripts/lint.mjs",
+    "validate:openapi": "redocly lint openapi/nest.v1.yaml",
+    "validate:asyncapi": "node scripts/validate-asyncapi.mjs",
+    "validate": "npm run validate:openapi && npm run validate:asyncapi",
+    "fixtures": "node scripts/validate-fixtures.mjs",
+    "check": "npm run lint && npm run validate && npm run fixtures"
+  },
+  "devDependencies": {
+    "@asyncapi/parser": "3.6.6",
+    "@redocly/cli": "2.88.0",
+    "ajv": "8.20.0",
+    "ajv-formats": "3.0.1",
+    "yaml": "2.9.1"
+  }
+}

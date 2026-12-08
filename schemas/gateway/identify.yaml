@@ -24,7 +24,7 @@ properties:
       gateway_version:
         type: string
         description: Gateway version selected by the client.
-        pattern: '^\d+$'
+        pattern: '^[1-9]\d*$'
       capabilities:
         type: array
         description: Optional client capability identifiers.

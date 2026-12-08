@@ -1,6 +1,6 @@
 # PLAN.md — Huginn Protocol
 
-Status: pre-bootstrap, planning docs only
+Status: P01 complete; P02 next
 Updated: 2026-12-08
 Repository: `huginn-protocol`
 
@@ -79,7 +79,7 @@ protocol/
 
 | Chunk | Status | File |
 |---|---|---|
-| P01 Spec foundation | not started | `plans/01-spec-foundation.md` |
+| P01 Spec foundation | complete | `plans/01-spec-foundation.md` |
 | P02 Auth and nest API | not started | `plans/02-auth-nest.md` (not materialized) |
 | P03 Gateway | not started | `plans/03-gateway.md` (not materialized) |
 | P04 Media signaling | not started | `plans/04-media.md` (not materialized) |
@@ -124,8 +124,10 @@ Create ADRs in `docs/adr/` for:
 
 ## 10. Current state
 
-- No spec files yet.
-- No git repository yet; P01 initializes it.
-- No downstream snapshot exists yet; P01 produces the first draft for nest/client/flock to vendor.
-- Only `plans/01-spec-foundation.md` is materialized.
-- Start at P01.
+- P01 is complete: conventions, nest OpenAPI, gateway AsyncAPI, schemas,
+  fixtures, validation tooling, CI, and the `spec-v1.0.0-draft` tag.
+- No downstream snapshot exists yet; the draft is ready for nest, client, and
+  flock to vendor.
+- Only `plans/01-spec-foundation.md` is materialized. The next session
+  materializes `plans/02-auth-nest.md` before writing spec changes.
+- Start at P02.

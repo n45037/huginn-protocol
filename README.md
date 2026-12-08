@@ -12,6 +12,16 @@ Draft `1.0.0-draft`. The contract is usable for implementation work but is not
 frozen until the first non-draft release. v1 is additive-only: fields, opcodes,
 and events are never removed or renamed within v1.
 
+## Documentation
+
+- [Protocol conventions](docs/conventions.md): IDs, timestamps, pagination,
+  errors, authentication, idempotency, and version negotiation.
+- [Gateway](docs/gateway.md): WebSocket lifecycle, heartbeat, resume, and
+  close codes.
+- [Compatibility](docs/compatibility.md): spec versions and downstream
+  implementation status.
+- [Plan](docs/PLAN.md): repository roadmap and chunk index.
+
 ## Repository layout
 
 | Path | Purpose |
@@ -38,11 +48,13 @@ make check
 ```
 
 `make check` runs linting, validates the OpenAPI and AsyncAPI documents, and
-executes every fixture against its schema.
+executes every fixture against its schema. The Makefile runs `npm ci`
+automatically when dependencies are missing or out of date.
 
 | Command | Purpose |
 |---|---|
-| `make lint` | Parse YAML/JSON, check Markdown links, check license headers |
+| `make install` | Install pinned tooling from `package-lock.json` |
+| `make lint` | Parse YAML/JSON, check Markdown links, check license headers, check versions |
 | `make validate` | Validate OpenAPI and AsyncAPI documents |
 | `make fixtures` | Run fixture contract tests |
 | `make check` | All of the above |
