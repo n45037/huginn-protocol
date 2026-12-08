@@ -12,6 +12,15 @@ A published tag is immutable.
 
 - Repository skeleton: README, changelog, `SPEC_VERSION`, and validation
   tooling layout.
+- `docs/conventions.md` defining IDs, timestamps, pagination, errors,
+  authentication, idempotency, unknown-field handling, version negotiation,
+  rate limits, and security requirements.
+- Nest OpenAPI 3.1 skeleton covering the well-known document, Ed25519
+  challenge/verify, token refresh, logout, and nest info.
+- Common schemas for errors, timestamps, and feature flags; nest schemas for
+  summaries, auth requests and responses, token pairs, users, and nest info.
+- Golden and invalid fixtures for every schema added so far.
+- `docs/compatibility.md` to track spec and implementation versions.
 
 ## [1.0.0-draft] - 2026-12-08
 

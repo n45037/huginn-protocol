@@ -1,0 +1,65 @@
+# Fixture contract manifest.
+#
+# Every schema under schemas/ MUST appear here with at least one golden fixture.
+# Invalid fixtures MUST fail validation. The paths are relative to this
+# repository's root. `make fixtures` checks both directions and refuses to pass
+# if a schema is not covered.
+
+fixtures:
+  - schema: schemas/common/error.yaml
+    golden:
+      - fixtures/golden/common/error.json
+    invalid:
+      - fixtures/invalid/common/error-missing-request-id.json
+  - schema: schemas/common/timestamp.yaml
+    golden:
+      - fixtures/golden/common/timestamp.json
+    invalid:
+      - fixtures/invalid/common/timestamp-no-milliseconds.json
+  - schema: schemas/common/features.yaml
+    golden:
+      - fixtures/golden/common/features.json
+    invalid:
+      - fixtures/invalid/common/features-not-boolean.json
+  - schema: schemas/nest/summary.yaml
+    golden:
+      - fixtures/golden/nest/summary.json
+  - schema: schemas/nest/well-known.yaml
+    golden:
+      - fixtures/golden/nest/well-known.json
+    invalid:
+      - fixtures/invalid/nest/well-known-missing-gateway.json
+  - schema: schemas/nest/auth-challenge-request.yaml
+    golden:
+      - fixtures/golden/nest/auth-challenge-request.json
+    invalid:
+      - fixtures/invalid/nest/auth-challenge-request-short-key.json
+  - schema: schemas/nest/auth-challenge-response.yaml
+    golden:
+      - fixtures/golden/nest/auth-challenge-response.json
+    invalid:
+      - fixtures/invalid/nest/auth-challenge-response-wrong-id-prefix.json
+  - schema: schemas/nest/auth-verify-request.yaml
+    golden:
+      - fixtures/golden/nest/auth-verify-request.json
+    invalid:
+      - fixtures/invalid/nest/auth-verify-request-bad-signature.json
+  - schema: schemas/nest/token-pair.yaml
+    golden:
+      - fixtures/golden/nest/token-pair.json
+    invalid:
+      - fixtures/invalid/nest/token-pair-wrong-token-type.json
+  - schema: schemas/nest/auth-refresh-request.yaml
+    golden:
+      - fixtures/golden/nest/auth-refresh-request.json
+  - schema: schemas/nest/auth-logout-request.yaml
+    golden:
+      - fixtures/golden/nest/auth-logout-request.json
+  - schema: schemas/nest/user-summary.yaml
+    golden:
+      - fixtures/golden/nest/user-summary.json
+  - schema: schemas/nest/nest-info.yaml
+    golden:
+      - fixtures/golden/nest/nest-info.json
+    invalid:
+      - fixtures/invalid/nest/nest-info-negative-count.json

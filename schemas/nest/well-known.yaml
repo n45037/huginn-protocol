@@ -1,0 +1,59 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+title: WellKnownDocument
+description: >-
+  Public discovery document served at /.well-known/huginn. Advertises the spec
+  version, nest metadata, REST and gateway versions, and feature flags.
+type: object
+required:
+  - spec_version
+  - nest
+  - api
+  - gateway
+  - features
+properties:
+  spec_version:
+    type: string
+    description: Protocol spec version implemented by this nest.
+    pattern: '^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$'
+  nest:
+    $ref: ./summary.yaml
+  api:
+    type: object
+    required:
+      - versions
+      - base_url
+    properties:
+      versions:
+        type: array
+        description: Supported REST API path versions, highest first.
+        minItems: 1
+        uniqueItems: true
+        items:
+          type: string
+          pattern: '^v\d+$'
+      base_url:
+        type: string
+        format: uri
+        pattern: '^https?://'
+        maxLength: 2048
+  gateway:
+    type: object
+    required:
+      - versions
+      - url
+    properties:
+      versions:
+        type: array
+        description: Supported gateway versions, highest first.
+        minItems: 1
+        uniqueItems: true
+        items:
+          type: string
+          pattern: '^\d+$'
+      url:
+        type: string
+        format: uri
+        pattern: '^wss?://'
+        maxLength: 2048
+  features:
+    $ref: ../common/features.yaml

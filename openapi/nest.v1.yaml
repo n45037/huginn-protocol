@@ -1,0 +1,360 @@
+openapi: 3.1.0
+info:
+  title: Huginn Nest API
+  summary: Discovery, authentication, and metadata for a Huginn nest.
+  description: |
+    REST contract for a self-hosted Huginn nest. This document covers public
+    discovery, Ed25519 challenge-response authentication, token lifecycle, and
+    nest metadata. Protected resources are added additively in later releases.
+
+    All IDs, keys, tokens, and hostnames in examples are test-only values.
+    Behavioral rules that JSON Schema cannot express live in
+    `docs/conventions.md`.
+  version: 1.0.0-draft
+  license:
+    name: AGPL-3.0-or-later
+    identifier: AGPL-3.0-or-later
+jsonSchemaDialect: https://json-schema.org/draft/2020-12/schema
+security: []
+servers:
+  - url: https://{nest_host}
+    description: A Huginn nest. Examples use reserved, test-only hostnames.
+    variables:
+      nest_host:
+        default: nest.example.test
+        description: Nest hostname without a path or trailing slash.
+tags:
+  - name: Discovery
+    description: Public documents used to find and configure a nest.
+  - name: Auth
+    description: Ed25519 challenge-response authentication and token lifecycle.
+  - name: Nest
+    description: Public nest metadata.
+paths:
+  /.well-known/huginn:
+    get:
+      tags:
+        - Discovery
+      operationId: getWellKnown
+      summary: Fetch the nest discovery document
+      description: |
+        Returns the public discovery document. Clients use it to choose REST
+        and gateway versions, locate the APIs, and read feature flags. The
+        endpoint is unauthenticated and must remain reachable before login.
+      responses:
+        '200':
+          description: Discovery document.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+            Huginn-Spec-Version:
+              $ref: '#/components/headers/SpecVersion'
+          content:
+            application/json:
+              schema:
+                $ref: '../schemas/nest/well-known.yaml'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /api/v1/auth/challenge:
+    post:
+      tags:
+        - Auth
+      operationId: createAuthChallenge
+      summary: Request an authentication challenge
+      description: |
+        Issues a 60-second, single-use challenge bound to the supplied Ed25519
+        public key and this nest. The client signs the canonical byte string
+        from `docs/conventions.md` and submits it to `POST /auth/verify`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '../schemas/nest/auth-challenge-request.yaml'
+      responses:
+        '200':
+          description: Challenge issued.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+            Huginn-Spec-Version:
+              $ref: '#/components/headers/SpecVersion'
+          content:
+            application/json:
+              schema:
+                $ref: '../schemas/nest/auth-challenge-response.yaml'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/v1/auth/verify:
+    post:
+      tags:
+        - Auth
+      operationId: verifyAuthChallenge
+      summary: Verify a challenge and issue tokens
+      description: |
+        Verifies the Ed25519 signature over the canonical byte string, consumes
+        the challenge, and returns a rotating token pair. A first successful
+        verification creates the user account. Invalid signatures return
+        `401 invalid_signature`; expired or reused challenges return
+        `401 challenge_expired`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '../schemas/nest/auth-verify-request.yaml'
+      responses:
+        '200':
+          description: Authentication succeeded; token pair issued.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+            Huginn-Spec-Version:
+              $ref: '#/components/headers/SpecVersion'
+            Cache-Control:
+              description: Always `no-store` for authentication responses.
+              schema:
+                type: string
+                const: no-store
+          content:
+            application/json:
+              schema:
+                $ref: '../schemas/nest/token-pair.yaml'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/v1/auth/refresh:
+    post:
+      tags:
+        - Auth
+      operationId: refreshAuthTokens
+      summary: Rotate a refresh token
+      description: |
+        Exchanges a valid refresh token for a new token pair. The presented
+        refresh token is invalidated immediately. Reuse of an already-rotated
+        token revokes the token family and returns `401 token_revoked`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '../schemas/nest/auth-refresh-request.yaml'
+      responses:
+        '200':
+          description: Token pair rotated.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+            Huginn-Spec-Version:
+              $ref: '#/components/headers/SpecVersion'
+            Cache-Control:
+              description: Always `no-store` for authentication responses.
+              schema:
+                type: string
+                const: no-store
+          content:
+            application/json:
+              schema:
+                $ref: '../schemas/nest/token-pair.yaml'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/v1/auth/logout:
+    post:
+      tags:
+        - Auth
+      operationId: logoutAuthSession
+      summary: Revoke a refresh token
+      description: |
+        Revokes the presented refresh token. Logout is idempotent: an unknown,
+        expired, or already-revoked refresh token still returns `204`. Clients
+        must discard both tokens locally regardless of the response.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '../schemas/nest/auth-logout-request.yaml'
+      responses:
+        '204':
+          description: Refresh token revoked or already unusable.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+            Huginn-Spec-Version:
+              $ref: '#/components/headers/SpecVersion'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/v1/nest:
+    get:
+      tags:
+        - Nest
+      operationId: getNestInfo
+      summary: Fetch public nest metadata
+      description: |
+        Returns public metadata, member statistics, supported versions, and
+        feature flags. The endpoint is unauthenticated so join screens and
+        directory listings work before login.
+      responses:
+        '200':
+          description: Nest metadata.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+            Huginn-Spec-Version:
+              $ref: '#/components/headers/SpecVersion'
+          content:
+            application/json:
+              schema:
+                $ref: '../schemas/nest/nest-info.yaml'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+components:
+  headers:
+    RequestId:
+      description: Opaque request identifier for diagnostics.
+      required: true
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 128
+        pattern: '^[A-Za-z0-9._~-]+$'
+    SpecVersion:
+      description: Protocol spec version implemented by the server.
+      required: false
+      schema:
+        type: string
+        pattern: '^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$'
+    RetryAfter:
+      description: Seconds to wait before retrying a rate-limited request.
+      required: true
+      schema:
+        type: integer
+        minimum: 0
+  responses:
+    BadRequest:
+      description: The request is malformed or a required field is invalid.
+      headers:
+        X-Request-Id:
+          $ref: '#/components/headers/RequestId'
+        Huginn-Spec-Version:
+          $ref: '#/components/headers/SpecVersion'
+      content:
+        application/json:
+          schema:
+            $ref: '../schemas/common/error.yaml'
+    Unauthorized:
+      description: >-
+        Credentials are missing or unusable. Codes include `unauthorized`,
+        `invalid_signature`, `challenge_expired`, `token_expired`, and
+        `token_revoked`.
+      headers:
+        X-Request-Id:
+          $ref: '#/components/headers/RequestId'
+        Huginn-Spec-Version:
+          $ref: '#/components/headers/SpecVersion'
+      content:
+        application/json:
+          schema:
+            $ref: '../schemas/common/error.yaml'
+    PayloadTooLarge:
+      description: The JSON body exceeds the 1 MiB limit.
+      headers:
+        X-Request-Id:
+          $ref: '#/components/headers/RequestId'
+        Huginn-Spec-Version:
+          $ref: '#/components/headers/SpecVersion'
+      content:
+        application/json:
+          schema:
+            $ref: '../schemas/common/error.yaml'
+    UnsupportedMediaType:
+      description: The request content type is not `application/json`.
+      headers:
+        X-Request-Id:
+          $ref: '#/components/headers/RequestId'
+        Huginn-Spec-Version:
+          $ref: '#/components/headers/SpecVersion'
+      content:
+        application/json:
+          schema:
+            $ref: '../schemas/common/error.yaml'
+    TooManyRequests:
+      description: The request was rate-limited. Honor `Retry-After`.
+      headers:
+        X-Request-Id:
+          $ref: '#/components/headers/RequestId'
+        Huginn-Spec-Version:
+          $ref: '#/components/headers/SpecVersion'
+        Retry-After:
+          $ref: '#/components/headers/RetryAfter'
+      content:
+        application/json:
+          schema:
+            $ref: '../schemas/common/error.yaml'
+    InternalError:
+      description: Unexpected server failure.
+      headers:
+        X-Request-Id:
+          $ref: '#/components/headers/RequestId'
+        Huginn-Spec-Version:
+          $ref: '#/components/headers/SpecVersion'
+      content:
+        application/json:
+          schema:
+            $ref: '../schemas/common/error.yaml'
+    Unavailable:
+      description: The nest is temporarily unavailable.
+      headers:
+        X-Request-Id:
+          $ref: '#/components/headers/RequestId'
+        Huginn-Spec-Version:
+          $ref: '#/components/headers/SpecVersion'
+        Retry-After:
+          $ref: '#/components/headers/RetryAfter'
+      content:
+        application/json:
+          schema:
+            $ref: '../schemas/common/error.yaml'
