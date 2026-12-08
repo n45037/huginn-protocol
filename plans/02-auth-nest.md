@@ -10,7 +10,7 @@ Read first: `AGENTS.md`, `docs/PLAN.md`, `docs/PROGRESS.md`, `docs/conventions.m
 - [x] **Task 1 — Registration and auth contract.** Add the `auth/register` request and response schemas, the `POST /api/v1/auth/register` operation, explicit unknown-key behavior for `auth/verify`, and the new registration error codes. Add fixtures and document the flow in `docs/conventions.md`.
 - [x] **Task 2 — Identity and nest administration.** Add user profile and update schemas, the permission bitfield and `docs/permissions.md`, role and member schemas with list endpoints, nest update and retention schemas with `GET/PATCH /api/v1/nest/retention` and `PATCH /api/v1/nest`, and `docs/retention.md`.
 - [x] **Task 3 — Rooms and channels.** Add room and channel schemas, room and channel list envelopes, CRUD endpoints, and permission requirements. Update fixtures.
-- [ ] **Task 4 — Messages and attachments.** Add message, message-create, message-update, embed, attachment, and reaction schemas; channel message CRUD and pagination; reaction endpoints; attachment upload and download contract. Update fixtures.
+- [x] **Task 4 — Messages and attachments.** Add message, message-create, message-update, embed, attachment, and reaction schemas; channel message CRUD and pagination; reaction endpoints; attachment upload and download contract. Update fixtures.
 - [ ] **Task 5 — Fixtures, compatibility, and docs.** Add negative fixtures for security-sensitive shapes, ensure every schema is covered in `fixtures/manifest.yaml`, update `CHANGELOG.md`, `docs/compatibility.md`, `docs/PLAN.md`, and the README where the contract surface changed, then run `make check`.
 
 ## Acceptance criteria

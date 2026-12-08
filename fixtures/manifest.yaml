@@ -156,6 +156,37 @@ fixtures:
   - schema: schemas/nest/channel-list-response.yaml
     golden:
       - fixtures/golden/nest/channel-list-response.json
+  - schema: schemas/nest/embed.yaml
+    golden:
+      - fixtures/golden/nest/embed.json
+    invalid:
+      - fixtures/invalid/nest/embed-insecure-url.json
+  - schema: schemas/nest/attachment.yaml
+    golden:
+      - fixtures/golden/nest/attachment.json
+    invalid:
+      - fixtures/invalid/nest/attachment-negative-size.json
+  - schema: schemas/nest/reaction.yaml
+    golden:
+      - fixtures/golden/nest/reaction.json
+    invalid:
+      - fixtures/invalid/nest/reaction-zero-count.json
+  - schema: schemas/nest/message.yaml
+    golden:
+      - fixtures/golden/nest/message.json
+  - schema: schemas/nest/message-create-request.yaml
+    golden:
+      - fixtures/golden/nest/message-create-request.json
+    invalid:
+      - fixtures/invalid/nest/message-create-request-empty.json
+  - schema: schemas/nest/message-update-request.yaml
+    golden:
+      - fixtures/golden/nest/message-update-request.json
+    invalid:
+      - fixtures/invalid/nest/message-update-request-empty.json
+  - schema: schemas/nest/message-list-response.yaml
+    golden:
+      - fixtures/golden/nest/message-list-response.json
   - schema: schemas/gateway/hello.yaml
     golden:
       - fixtures/golden/gateway/hello.json

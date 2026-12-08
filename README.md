@@ -20,6 +20,8 @@ and events are never removed or renamed within v1.
   close codes.
 - [Permissions](docs/permissions.md): role bitfield, resolution order, and
   endpoint requirements.
+- [Messages](docs/messages.md): pagination, idempotent sends, edits, embeds,
+  attachments, and reactions.
 - [Retention](docs/retention.md): optional global message limit, eviction, and
   the owner-only API.
 - [Compatibility](docs/compatibility.md): spec versions and downstream

@@ -40,6 +40,12 @@ tags:
     description: Room grouping and ordering.
   - name: Channels
     description: Text, voice, and video channels.
+  - name: Messages
+    description: Channel messages, pagination, edits, and deletes.
+  - name: Reactions
+    description: Per-message emoji reactions.
+  - name: Attachments
+    description: Authenticated file upload and download.
 paths:
   /.well-known/huginn:
     get:
@@ -1078,6 +1084,394 @@ paths:
           $ref: '#/components/responses/TooManyRequests'
         '500':
           $ref: '#/components/responses/InternalError'
+  /api/v1/channels/{channel_id}/messages:
+    get:
+      tags:
+        - Messages
+      operationId: listMessages
+      summary: List channel messages
+      description: |
+        Returns messages oldest to newest. Use at most one of `before`, `after`,
+        or `around`; all three are opaque cursors. `before` walks toward older
+        messages, `after` toward newer ones, and `around` returns a window
+        centered on the cursor. Requires `VIEW_CHANNEL`.
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/ChannelId'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Before'
+        - $ref: '#/components/parameters/After'
+        - $ref: '#/components/parameters/Around'
+      responses:
+        '200':
+          description: A page of messages.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+            Huginn-Spec-Version:
+              $ref: '#/components/headers/SpecVersion'
+          content:
+            application/json:
+              schema:
+                $ref: '../schemas/nest/message-list-response.yaml'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    post:
+      tags:
+        - Messages
+      operationId: createMessage
+      summary: Create a message
+      description: |
+        Requires `VIEW_CHANNEL` and `SEND_MESSAGES`. `nonce` makes the request
+        idempotent: a replay with the same content returns the original message
+        with `200`; a new message returns `201`. A nonce reused with different
+        content returns `409 nonce_conflict`. Respect `slowmode_seconds` and
+        `limits.message_length`.
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/ChannelId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '../schemas/nest/message-create-request.yaml'
+      responses:
+        '200':
+          description: Idempotent replay of an already-created message.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+            Huginn-Spec-Version:
+              $ref: '#/components/headers/SpecVersion'
+          content:
+            application/json:
+              schema:
+                $ref: '../schemas/nest/message.yaml'
+        '201':
+          description: Message created.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+            Huginn-Spec-Version:
+              $ref: '#/components/headers/SpecVersion'
+          content:
+            application/json:
+              schema:
+                $ref: '../schemas/nest/message.yaml'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/v1/channels/{channel_id}/messages/{message_id}:
+    get:
+      tags:
+        - Messages
+      operationId: getMessage
+      summary: Fetch one message
+      description: Requires `VIEW_CHANNEL`; hidden or unknown messages return `404`.
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/ChannelId'
+        - $ref: '#/components/parameters/MessageId'
+      responses:
+        '200':
+          description: The message.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+            Huginn-Spec-Version:
+              $ref: '#/components/headers/SpecVersion'
+          content:
+            application/json:
+              schema:
+                $ref: '../schemas/nest/message.yaml'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    patch:
+      tags:
+        - Messages
+      operationId: updateMessage
+      summary: Edit a message
+      description: |
+        Authors may edit their own messages; `MANAGE_MESSAGES` permits editing
+        any message in a visible channel. Replaces content and/or embeds and
+        updates `edited_at`. Attachments cannot be changed.
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/ChannelId'
+        - $ref: '#/components/parameters/MessageId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '../schemas/nest/message-update-request.yaml'
+      responses:
+        '200':
+          description: Updated message.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+            Huginn-Spec-Version:
+              $ref: '#/components/headers/SpecVersion'
+          content:
+            application/json:
+              schema:
+                $ref: '../schemas/nest/message.yaml'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    delete:
+      tags:
+        - Messages
+      operationId: deleteMessage
+      summary: Delete a message
+      description: |
+        The author or a member with `MANAGE_MESSAGES` may delete. Idempotent.
+        Cascades to reactions, mentions, and attachments; replies keep a
+        dangling `reply_to` reference.
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/ChannelId'
+        - $ref: '#/components/parameters/MessageId'
+      responses:
+        '204':
+          description: Message deleted or already absent.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+            Huginn-Spec-Version:
+              $ref: '#/components/headers/SpecVersion'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/v1/channels/{channel_id}/messages/{message_id}/reactions/{emoji}/@me:
+    put:
+      tags:
+        - Reactions
+      operationId: addReaction
+      summary: Add the current member's reaction
+      description: |
+        Idempotent. Requires `VIEW_CHANNEL` and `SEND_MESSAGES`. The emoji path
+        segment is percent-encoded UTF-8 and is at most 64 characters.
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/ChannelId'
+        - $ref: '#/components/parameters/MessageId'
+        - $ref: '#/components/parameters/Emoji'
+      responses:
+        '204':
+          description: Reaction present.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+            Huginn-Spec-Version:
+              $ref: '#/components/headers/SpecVersion'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    delete:
+      tags:
+        - Reactions
+      operationId: removeReaction
+      summary: Remove the current member's reaction
+      description: Idempotent. Removing a reaction that is not present succeeds.
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/ChannelId'
+        - $ref: '#/components/parameters/MessageId'
+        - $ref: '#/components/parameters/Emoji'
+      responses:
+        '204':
+          description: Reaction absent.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+            Huginn-Spec-Version:
+              $ref: '#/components/headers/SpecVersion'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/v1/channels/{channel_id}/attachments:
+    post:
+      tags:
+        - Attachments
+      operationId: uploadAttachment
+      summary: Upload a file for a message
+      description: |
+        `multipart/form-data` with one `file` part. Requires `VIEW_CHANNEL` and
+        `SEND_MESSAGES`. The returned attachment has `message_id` null until it
+        is attached through a message create request. The advertised
+        `limits.attachment_mb` is authoritative; larger uploads return `413`.
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/ChannelId'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        '201':
+          description: File stored and attachment metadata created.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+            Huginn-Spec-Version:
+              $ref: '#/components/headers/SpecVersion'
+          content:
+            application/json:
+              schema:
+                $ref: '../schemas/nest/attachment.yaml'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/v1/attachments/{attachment_id}:
+    get:
+      tags:
+        - Attachments
+      operationId: downloadAttachment
+      summary: Download an attachment
+      description: |
+        Requires bearer auth and `VIEW_CHANNEL` on the owning message's channel.
+        The uploader may download an unattached file. Hidden or unknown files
+        return `404`. Implementations should stream the file and must not expose
+        storage keys.
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/AttachmentId'
+      responses:
+        '200':
+          description: File bytes.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+            Huginn-Spec-Version:
+              $ref: '#/components/headers/SpecVersion'
+            Content-Disposition:
+              description: Safe attachment disposition with a sanitized filename.
+              schema:
+                type: string
+            Cache-Control:
+              description: Authenticated media is not shared-cacheable.
+              schema:
+                type: string
+                const: private, no-store
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
   /api/v1/nest/retention:
     get:
       tags:
@@ -1191,6 +1585,59 @@ components:
       schema:
         type: string
         pattern: '^chn_[0-9A-HJKMNP-TV-Z]{26}$'
+    MessageId:
+      name: message_id
+      in: path
+      required: true
+      description: Message ID with the msg_ prefix.
+      schema:
+        type: string
+        pattern: '^msg_[0-9A-HJKMNP-TV-Z]{26}$'
+    AttachmentId:
+      name: attachment_id
+      in: path
+      required: true
+      description: Attachment ID with the att_ prefix.
+      schema:
+        type: string
+        pattern: '^att_[0-9A-HJKMNP-TV-Z]{26}$'
+    Emoji:
+      name: emoji
+      in: path
+      required: true
+      description: >-
+        Percent-encoded UTF-8 emoji. Maximum 64 characters after decoding.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 64
+    Before:
+      name: before
+      in: query
+      required: false
+      description: Opaque cursor for messages older than the cursor.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 2048
+    After:
+      name: after
+      in: query
+      required: false
+      description: Opaque cursor for messages newer than the cursor.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 2048
+    Around:
+      name: around
+      in: query
+      required: false
+      description: Opaque cursor for a window centered on the cursor.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 2048
     RoomIdQuery:
       name: room_id
       in: query
