@@ -1,8 +1,10 @@
 $schema: https://json-schema.org/draft/2020-12/schema
 title: VoiceStateDispatch
 description: >-
-  `voice.state` dispatch. A null `channel_id` means the member left voice. Media
-  signaling and SDP are defined by P04; this event is the lasting roster state.
+  `voice.state` dispatch. A null `channel_id` means the member left voice. The
+  payload is the shared `VoiceState` record used by the REST roster. Signaling
+  and SDP are defined by `VOICE_SIGNAL` in P04; this event is the lasting
+  roster state.
 allOf:
   - $ref: ../dispatch.yaml
   - type: object
@@ -16,35 +18,4 @@ allOf:
           event:
             const: voice.state
           data:
-            type: object
-            required:
-              - channel_id
-              - user_id
-              - self_mute
-              - self_deaf
-              - server_mute
-              - server_deaf
-            properties:
-              channel_id:
-                description: >-
-                  Voice or video channel ID, or null when the member left voice.
-                type:
-                  - string
-                  - 'null'
-                pattern: '^chn_[0-9A-HJKMNP-TV-Z]{26}$'
-              user_id:
-                type: string
-                description: User ID with the usr_ prefix.
-                pattern: '^usr_[0-9A-HJKMNP-TV-Z]{26}$'
-              self_mute:
-                type: boolean
-                description: Whether the member muted their own microphone.
-              self_deaf:
-                type: boolean
-                description: Whether the member deafened their own audio.
-              server_mute:
-                type: boolean
-                description: Whether a moderator muted the member.
-              server_deaf:
-                type: boolean
-                description: Whether a moderator deafened the member.
+            $ref: ../../nest/voice-state.yaml

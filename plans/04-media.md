@@ -41,7 +41,7 @@ Read first: `AGENTS.md`, `docs/PLAN.md`, `docs/PROGRESS.md`, `docs/gateway.md`,
   roster, signaling, SDP/ICE/codec policy, permissions, lifecycle, security, and
   test-only examples. Update `docs/gateway.md` with `VOICE_SIGNAL`, the
   no-`VOICE_STATE` decision, and signaling limits.
-- [ ] **Task 2 — Voice REST contract and schemas.** Add
+- [x] **Task 2 — Voice REST contract and schemas.** Add
   `voice-join-request`, `voice-update-request`, `voice-moderation-request`,
   `voice-state`, `voice-session`, `voice-roster`, `ice-server`, and
   `voice-media-policy` schemas; add the voice operations and tag to

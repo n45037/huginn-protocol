@@ -9,7 +9,10 @@
       "self_mute": false,
       "self_deaf": false,
       "server_mute": false,
-      "server_deaf": false
+      "server_deaf": false,
+      "voice_session_id": "test-only-voice-session-0001",
+      "self_video": false,
+      "self_stream": false
     }
   }
 }

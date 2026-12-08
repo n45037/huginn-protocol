@@ -38,8 +38,15 @@ Bit `n` has value `1 << n`.
 | 9 | `STREAM` | 512 | `0x200` | Video and screen share |
 | 10 | `MENTION_EVERYONE` | 1024 | `0x400` | `@everyone` and role mentions |
 | 11 | `ADMINISTRATOR` | 2048 | `0x800` | All permissions, except owner-only operations |
+| 12 | `MUTE_MEMBERS` | 4096 | `0x1000` | Server-mute voice participants |
+| 13 | `DEAFEN_MEMBERS` | 8192 | `0x2000` | Server-deafen voice participants |
 
 Future bits are assigned in ascending order in a minor spec release.
+
+`MUTE_MEMBERS` and `DEAFEN_MEMBERS` are additive to the v1 bitfield. They apply
+only to voice participants and do not remove a member from a voice channel.
+`ADMINISTRATOR` grants both. The owner and `ADMINISTRATOR` bypass the role
+hierarchy when using them.
 
 ## 3. Resolution
 
@@ -91,6 +98,11 @@ permissions are the nest-wide baseline.
 | `PATCH/DELETE` own message | Author, plus `VIEW_CHANNEL` |
 | `PATCH/DELETE` another message | `MANAGE_MESSAGES` |
 | Reactions and attachment upload | `VIEW_CHANNEL` and `SEND_MESSAGES` |
+| `GET /api/v1/channels/{channel_id}/voice` | `VIEW_CHANNEL` |
+| `POST /api/v1/channels/{channel_id}/voice` | `VIEW_CHANNEL` and `CONNECT`; `SPEAK` to publish audio; `STREAM` for `self_video` or `self_stream` |
+| `PATCH /api/v1/channels/{channel_id}/voice` | Active session; `STREAM` to enable video or screen share |
+| `DELETE /api/v1/channels/{channel_id}/voice` | Idempotent leave after the visibility check |
+| `PATCH /api/v1/channels/{channel_id}/voice/{user_id}` | `MUTE_MEMBERS` for `server_mute`; `DEAFEN_MEMBERS` for `server_deaf`; role hierarchy |
 
 `MENTION_EVERYONE` is required to use `@everyone` or to mention a role that is
 not `mentionable`. A role marked `mentionable` may be mentioned by any member

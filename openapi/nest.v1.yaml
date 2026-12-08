@@ -46,6 +46,8 @@ tags:
     description: Per-message emoji reactions.
   - name: Attachments
     description: Authenticated file upload and download.
+  - name: Voice
+    description: Voice session join, roster, state, leave, and moderation.
 paths:
   /.well-known/huginn:
     get:
@@ -1534,6 +1536,248 @@ paths:
           $ref: '#/components/responses/TooManyRequests'
         '500':
           $ref: '#/components/responses/InternalError'
+  /api/v1/channels/{channel_id}/voice:
+    get:
+      tags:
+        - Voice
+      operationId: getVoiceRoster
+      summary: Fetch the voice roster
+      description: |
+        Returns the members currently connected to a voice or video channel.
+        Requires `VIEW_CHANNEL`. Live changes arrive as `voice.state` events;
+        this endpoint is for initial state and reconnect.
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/ChannelId'
+      responses:
+        '200':
+          description: Current voice roster.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+            Huginn-Spec-Version:
+              $ref: '#/components/headers/SpecVersion'
+          content:
+            application/json:
+              schema:
+                $ref: '../schemas/nest/voice-roster.yaml'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+    post:
+      tags:
+        - Voice
+      operationId: joinVoiceChannel
+      summary: Join a voice or video channel
+      description: |
+        Creates a voice session and returns the ICE servers, media policy, and
+        current roster. Requires `VIEW_CHANNEL` and `CONNECT`. `SPEAK` is
+        required to publish audio; without it the member joins listen-only.
+        `STREAM` is required for `self_video` and `self_stream`.
+
+        A new session returns `201`. Re-joining the same channel with unchanged
+        flags returns `200` with the existing session. Joining another voice
+        channel moves the member and invalidates the previous session.
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/ChannelId'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '../schemas/nest/voice-join-request.yaml'
+      responses:
+        '201':
+          description: New voice session.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+            Huginn-Spec-Version:
+              $ref: '#/components/headers/SpecVersion'
+          content:
+            application/json:
+              schema:
+                $ref: '../schemas/nest/voice-session.yaml'
+        '200':
+          description: Existing session for an idempotent rejoin.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+            Huginn-Spec-Version:
+              $ref: '#/components/headers/SpecVersion'
+          content:
+            application/json:
+              schema:
+                $ref: '../schemas/nest/voice-session.yaml'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+    patch:
+      tags:
+        - Voice
+      operationId: updateVoiceState
+      summary: Update the current member's voice state
+      description: |
+        Updates self mute, deafen, video, or screen-share flags for the caller's
+        active session in this channel. At least one field is required.
+        `self_video` and `self_stream` require `STREAM`. Emits `voice.state` to
+        channel viewers.
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/ChannelId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '../schemas/nest/voice-update-request.yaml'
+      responses:
+        '200':
+          description: Updated voice session.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+            Huginn-Spec-Version:
+              $ref: '#/components/headers/SpecVersion'
+          content:
+            application/json:
+              schema:
+                $ref: '../schemas/nest/voice-session.yaml'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+    delete:
+      tags:
+        - Voice
+      operationId: leaveVoiceChannel
+      summary: Leave a voice or video channel
+      description: |
+        Ends the caller's session in this channel. Idempotent: a caller with no
+        session still receives `204` after the channel visibility check. Emits
+        `voice.state` with a null `channel_id` when a session existed.
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/ChannelId'
+      responses:
+        '204':
+          description: Session absent.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+            Huginn-Spec-Version:
+              $ref: '#/components/headers/SpecVersion'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/v1/channels/{channel_id}/voice/{user_id}:
+    patch:
+      tags:
+        - Voice
+      operationId: moderateVoiceState
+      summary: Server-mute or server-deafen a voice participant
+      description: |
+        Requires `MUTE_MEMBERS` for `server_mute` and `DEAFEN_MEMBERS` for
+        `server_deaf`. The moderator must outrank the target unless they are the
+        owner or hold `ADMINISTRATOR`. The target must be in the same voice
+        channel. Emits `voice.state` to channel viewers.
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/ChannelId'
+        - $ref: '#/components/parameters/UserId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '../schemas/nest/voice-moderation-request.yaml'
+      responses:
+        '200':
+          description: Updated target voice state.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+            Huginn-Spec-Version:
+              $ref: '#/components/headers/SpecVersion'
+          content:
+            application/json:
+              schema:
+                $ref: '../schemas/nest/voice-state.yaml'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
   /api/v1/nest/retention:
     get:
       tags:
@@ -1860,7 +2104,9 @@ components:
           schema:
             $ref: '../schemas/common/error.yaml'
     Unavailable:
-      description: The nest is temporarily unavailable.
+      description: >-
+        The nest or a subsystem is temporarily unavailable. Codes include
+        `unavailable` and `voice_unavailable`.
       headers:
         X-Request-Id:
           $ref: '#/components/headers/RequestId'

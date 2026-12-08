@@ -207,6 +207,47 @@ fixtures:
       - fixtures/golden/nest/message-list-response.json
     invalid:
       - fixtures/invalid/nest/message-list-response-missing-page.json
+  - schema: schemas/nest/voice-state.yaml
+    golden:
+      - fixtures/golden/nest/voice-state.json
+    invalid:
+      - fixtures/invalid/nest/voice-state-missing-user.json
+  - schema: schemas/nest/ice-server.yaml
+    golden:
+      - fixtures/golden/nest/ice-server.json
+    invalid:
+      - fixtures/invalid/nest/ice-server-turn-missing-credential.json
+  - schema: schemas/nest/voice-media-policy.yaml
+    golden:
+      - fixtures/golden/nest/voice-media-policy.json
+    invalid:
+      - fixtures/invalid/nest/voice-media-policy-bad-sample-rate.json
+  - schema: schemas/nest/voice-join-request.yaml
+    golden:
+      - fixtures/golden/nest/voice-join-request.json
+    invalid:
+      - fixtures/invalid/nest/voice-join-request-bad-flag.json
+  - schema: schemas/nest/voice-update-request.yaml
+    golden:
+      - fixtures/golden/nest/voice-update-request.json
+    invalid:
+      - fixtures/invalid/nest/voice-update-request-empty.json
+  - schema: schemas/nest/voice-moderation-request.yaml
+    golden:
+      - fixtures/golden/nest/voice-moderation-request.json
+    invalid:
+      - fixtures/invalid/nest/voice-moderation-request-empty.json
+  - schema: schemas/nest/voice-session.yaml
+    golden:
+      - fixtures/golden/nest/voice-session.json
+    invalid:
+      - fixtures/invalid/nest/voice-session-missing-ice-servers.json
+      - fixtures/invalid/nest/voice-session-bad-channel.json
+  - schema: schemas/nest/voice-roster.yaml
+    golden:
+      - fixtures/golden/nest/voice-roster.json
+    invalid:
+      - fixtures/invalid/nest/voice-roster-missing-participants.json
   - schema: schemas/gateway/hello.yaml
     golden:
       - fixtures/golden/gateway/hello.json
