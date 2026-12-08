@@ -33,7 +33,7 @@ Output: `dist/spec-snapshot/`. The directory contains:
 {
   "name": "huginn-protocol-spec",
   "format": 1,
-  "spec_version": "1.0.0-draft",
+  "spec_version": "1.0.0-rc.1",
   "generator": "scripts/snapshot.mjs",
   "files": {
     "SPEC_VERSION": "<sha256>",

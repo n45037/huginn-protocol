@@ -85,7 +85,10 @@ scrolling.
 
 The server parses mentions from `content`; clients do not send a mention list.
 
-- `mentions` contains the user summaries mentioned in the message.
+- `mentions` contains the user summaries mentioned in the message. v1 keeps the
+  full `UserSummary` snapshot rather than bare IDs so clients can render a
+  mention without an extra request; clients MUST treat the embedded summary as
+  a snapshot, not as the current profile.
 - `mention_everyone` is true only when `@everyone` is present and the author had
   `MENTION_EVERYONE` at send time.
 - Mentioning a role marked `mentionable` is allowed for members who can send.
@@ -130,6 +133,10 @@ Rules:
   and control characters in filenames, and never trust the client media type.
 - The server stores files outside the web root under an opaque storage key and
   never exposes that key.
+- `Attachment.url` SHOULD be an absolute API path beginning with `/api/v1/`.
+  Clients resolve it against the nest base URL from discovery. An absolute
+  HTTPS URL remains valid for deployments that serve files from a dedicated
+  origin. A client MUST accept both forms.
 - `width` and `height` are populated for images and are `null` otherwise.
 - `GET /api/v1/attachments/{attachment_id}` requires bearer auth and
   `VIEW_CHANNEL` on the owning message's channel. The uploader may download an
@@ -147,7 +154,10 @@ Rules:
 add and remove the authenticated member's reaction.
 
 - Both operations are idempotent and return `204`.
-- The emoji path segment is percent-encoded UTF-8 and is at most 64 characters.
+- The emoji path segment is percent-encoded UTF-8 and is at most 64 Unicode
+  code points after decoding. Servers compare the exact decoded string; they
+  MUST NOT normalize, fold, or strip variation selectors. A client that sends
+  `👍` and `👍️` is using two distinct keys.
 - Requires `VIEW_CHANNEL` and `SEND_MESSAGES`.
 - The response `Message.reactions` contains one `ReactionSummary` per emoji with
   `count` and `me`.

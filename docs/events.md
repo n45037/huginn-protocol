@@ -110,9 +110,15 @@ the client must check their timestamps or flags rather than assuming freshness.
 
 - `typing.start` expires at `expires_at`. A replay after expiry is ignored.
 - `presence.update` is authoritative when received. A later event for the same
-  user replaces it.
+  user replaces it. Presence is aggregated per user across that user's devices:
+  no connected device is `offline`; any device in `dnd` makes the user `dnd`;
+  otherwise any device in `idle` makes the user `idle`; otherwise the user is
+  `online`.
 - `voice.speaking` is a transition, not a lasting membership record. The
   `voice.state` event is the lasting record.
+- v1 does not define `voice.state.connected_at` or `session_started_at`.
+  Clients use the event receipt time for UI ordering; a future additive field
+  can carry an authoritative timestamp.
 - Servers SHOULD rate-limit ephemeral events so they cannot crowd out durable
   events in the resume buffer.
 

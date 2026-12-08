@@ -40,7 +40,7 @@ flock well-known document (`schemas/flock/well-known.yaml`):
 
 ```json
 {
-  "spec_version": "1.0.0-draft",
+  "spec_version": "1.0.0-rc.1",
   "flock": {
     "name": "Example Flock",
     "description": "A test-only public directory.",
@@ -60,7 +60,7 @@ flock well-known document (`schemas/flock/well-known.yaml`):
   },
   "limits": {
     "max_tags": 10,
-    "health_check_interval_ms": 900000,
+    "health_check_interval_ms": 300000,
     "report_max_length": 2000
   }
 }
@@ -290,6 +290,16 @@ list a nest whose well-known document is invalid, unreachable, or
 mismatched. It MUST NOT follow a well-known document to a different nest
 identity.
 
+### 6.1 Key rotation
+
+A nest may rotate its identity key. The new `public_key` MUST be published in
+`/.well-known/huginn` before the signed update is submitted. The flock verifies
+the update against the key in the fetched document and replaces the listing
+only when `nest.id`, `nest.public_url`, and `public_key` all match the signed
+action. After the update, the old key MUST NOT authorize a registration,
+update, delete, or listing. A key that is not present in the document is a
+`422 verification_failed`.
+
 The flock stores a snapshot of the public fields. It never proxies or re-hosts
 nest content. Health checks repeat the same fetch and validation and update
 `last_seen_at`, `verified_at`, and `status`.
@@ -313,11 +323,16 @@ Status values:
 | `unreachable` | The last health check failed but the record is retained | Visible with status |
 | `delisted` | An admin removed the listing from public view | Hidden; admin only |
 
-- A health check failure MUST NOT delete a listing. It moves `listed` to
-  `unreachable` after repeated failures. A flock SHOULD require three
-  consecutive failures before changing status.
-- A successful health check moves `unreachable` to `listed` and refreshes
+- The default health-check interval is 300 seconds. A flock SHOULD advertise
+  its actual interval in `limits.health_check_interval_ms`.
+- A health check failure MUST NOT delete a listing. The default transition is
+  three consecutive failures before `listed` moves to `unreachable`. A single
+  successful check moves `unreachable` back to `listed` and refreshes
   `last_seen_at`.
+- `unreachable` records remain visible in public search and detail with their
+  status; clients decide whether to show them. `delisted` records remain hidden.
+  A flock MAY make the failure threshold configurable, but the default is part
+  of the v1 behavior.
 - A delisted record is never shown by the public list or detail endpoints and is
   never restored by a health check or a nest update. Only an admin may relist
   it.
@@ -395,6 +410,12 @@ Request body:
   NOT expose the hash through the API.
 - Reports are retained when a listing is deleted or delisted so moderation
   history survives.
+- The default report retention is 180 days after the last status change. Open
+  reports are retained until resolved or dismissed. A flock MAY retain reports
+  longer, but it MUST NOT expose reporter identity after deletion.
+- v1 has no public or admin audit-log endpoint. Implementations keep an
+  internal audit trail; exposing it would be an additive API in a later
+  version.
 
 Report IDs use the `rpt_` prefix. Report status is `open`, `resolved`, or
 `dismissed`.
@@ -411,6 +432,10 @@ Authorization: Bearer <flock-admin-token>
 - The token is issued out of band by the flock operator. It is not a nest access
   token, a user token, or a refresh token, and a nest token MUST NOT authorize
   an admin endpoint.
+- v1 defines one operator admin capability that may list, delist, relist, and
+  moderate reports. An implementation MAY support narrower tokens (read-only or
+  reports-only) as long as a full admin capability exists and every endpoint
+  checks its own requirement.
 - A missing or invalid token returns `401 unauthorized`. A valid token without
   the required admin capability returns `403 forbidden`.
 - Admin responses are never public and MUST NOT be cached by shared caches.

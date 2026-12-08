@@ -40,20 +40,30 @@ server requires a v2 document, a migration guide, and a new major version. A
 new optional field is a minor change even when the schema does not list it as
 required.
 
-### Drafts
+### Drafts and release candidates
 
-A prerelease version such as `1.0.0-draft` may change between commits. Drafts
-are not compatible guarantees; downstream repositories that vendor a draft MUST
-pin the exact commit and record that commit alongside `SPEC_VERSION`.
+A prerelease version may change between commits. Drafts and release candidates
+are not stable compatibility guarantees; downstream repositories that vendor one
+MUST pin the exact commit and record that commit and the snapshot manifest hash
+alongside `SPEC_VERSION`.
 
-The `spec-v1.0.0-draft` tag is an immutable P01 snapshot. It does not include
-P02–P05. Do not move it, delete it, or reuse the identifier.
+- `1.0.0-draft` was the P01 draft. Its tag is an immutable historical snapshot.
+- `1.0.0-rc.1` is the first release candidate covering P02–P07. It is the first
+  snapshot downstream repositories should vendor.
+- A defect found during RC validation produces `1.0.0-rc.2`; an RC tag is never
+  moved or reused.
+- `1.0.0` is cut only after the three implementations vendor the RC snapshot and
+  pass the contract check. See [Adoption](adoption.md).
+
+The `spec-v1.0.0-draft` tag is an immutable P01 snapshot. Do not move it, delete
+it, or reuse the identifier.
 
 ## Tags
 
 Release tags use `spec-v<SPEC_VERSION>`:
 
 ```text
+spec-v1.0.0-rc.1
 spec-v1.1.0
 spec-v2.0.0
 ```
@@ -61,10 +71,14 @@ spec-v2.0.0
 Rules:
 
 - A tag is created only from a reviewed commit on `main`.
-- A released tag is immutable. Never move, force-update, or delete one.
-- A correction ships as a new patch version and a new tag.
+- A released tag, including an RC tag, is immutable. Never move, force-update,
+  or delete one.
+- A correction ships as a new patch or RC version and a new tag.
 - `SPEC_VERSION` and every version source MUST match the tag before tagging.
 - A tag whose version does not match `SPEC_VERSION` is invalid.
+- The stable `1.0.0` tag requires the P08 adoption gate: all three
+  implementations have vendored `1.0.0-rc.1`, recorded its manifest hash and
+  source commit, and pass the contract check.
 
 ## Changelog
 

@@ -443,14 +443,39 @@ ICE candidate policy:
 - A client SHOULD gather relay candidates when TURN is configured and SHOULD
   prefer them only when direct connectivity fails.
 
+### 6.1 Release-candidate validation criteria
+
+The SDP profile above is normative, but the first implementation of each media
+stack must prove it interoperates before the stable release. The RC validation
+criteria are:
+
+- Pion v4 (nest) and webrtc-rs 0.21 (client) complete an offer/answer with one
+  BUNDLE transport, `a=rtcp-mux`, and `a=setup:actpass` / `a=setup:active`.
+- The client validates the DTLS fingerprint in the answer and refuses a changed
+  certificate mid-session.
+- Opus at 48 kHz, mono and stereo, negotiates and carries audio in both
+  directions through the SFU.
+- Trickle ICE works for host, server-reflexive, and relay candidates, including
+  ICE-TCP fallback.
+- An ICE restart with a new `ufrag`/`pwd` and `negotiation_id` succeeds without
+  ending the voice session.
+- A malformed SDP, a malformed candidate, and an unknown session each produce
+  the documented `VOICE_SIGNAL` error and the documented `fatal` behavior.
+- A move between voice channels ends the old PeerConnection and invalidates the
+  old `voice_session_id`.
+
+A failure here is an RC defect report against the protocol or the
+implementation, not a reason to silently change the SDP profile.
+
 ## 7. Codec policy
 
 ### 7.1 Audio
 
 - Opus is the only mandatory v1 audio codec and MUST appear in
   `media.audio_codecs`.
-- 48 kHz sample rate, 20 ms frames, mono or stereo. The SFU does not
-  transcode.
+- 48 kHz sample rate, mono or stereo, with 10, 20, 40, or 60 ms frames. The
+  server advertises the accepted frame durations in `media.opus.frame_duration_ms`
+  and 20 ms is recommended. The SFU does not transcode.
 - Recommended maximum bitrate is 64 kbps per participant; the server advertises
   its limit in `media.opus.max_bitrate_bps`.
 - In-band FEC is enabled. DTX is optional and is advertised as
@@ -584,6 +609,8 @@ v1 media is additive:
 - Feature flags are additive. An absent `voice` or `video` flag inherits
   `media`; a false value disables the surface.
 
-The `spec-v1.0.0-draft` tag is a P01 snapshot and does not include this
-document. Downstream repositories vendor a pinned commit until a new tag is
-published. See [`compatibility.md`](compatibility.md).
+The current release candidate is `1.0.0-rc.1`; its tag includes this document.
+The old `spec-v1.0.0-draft` tag remains a P01 snapshot. Downstream repositories
+vendor a pinned release snapshot and record its manifest hash and source
+commit. See [`compatibility.md`](compatibility.md) and
+[`adoption.md`](adoption.md).

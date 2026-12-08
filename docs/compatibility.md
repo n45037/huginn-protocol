@@ -1,16 +1,31 @@
 # Compatibility
 
-Status: draft. This document tracks which spec versions exist and which
-implementations vendor them. It is updated with every release.
+Status: release candidate. This document tracks which spec versions exist and
+which implementations vendor them. It is updated with every release.
 
 ## Spec versions
 
 | Spec version | Status | Tag | Notes |
 |---|---|---|---|
-| `1.0.0-draft` | draft | `spec-v1.0.0-draft` | P01 foundation plus the P02 auth/nest API, P03 gateway events, P04 media signaling, P05 flock directory, and P06 compatibility tooling working tree |
+| `1.0.0-rc.1` | release candidate | `spec-v1.0.0-rc.1` | P02–P06 wire surface plus the P07 error catalog, ADRs, decisions, and adoption guide |
+| `1.0.0-draft` | draft | `spec-v1.0.0-draft` | P01 foundation snapshot only |
 
-A draft may change between commits. Once a release tag is published, the tag is
-immutable and v1 is additive-only.
+A draft or release candidate may change between commits. Once a tag is
+published, the tag is immutable and v1 is additive-only.
+
+### Release candidate notes
+
+- `1.0.0-rc.1` is the first tag that includes the registration split, users,
+  roles, members, rooms, channels, messages, attachments, retention, gateway
+  events, voice signaling, and the flock directory.
+- P07 adds no wire schema change. It consolidates the error catalog, records the
+  nine ADRs, documents the accepted v1 defaults, and adds the downstream
+  adoption guide.
+- The flock well-known example now advertises `health_check_interval_ms:
+  300000`. The schema range is unchanged; the example matches the documented
+  v1 default.
+- The stable `1.0.0` tag is gated on all three implementations vendoring the RC
+  snapshot and passing the contract check. See [Adoption](adoption.md).
 
 ### Draft revision notes
 
@@ -112,9 +127,10 @@ Current snapshot status:
 | `huginn-client` | none | no | no | not running |
 | `huginn-flock` | none | no | no | not running |
 
-The first release tag should be cut after the snapshot flow is exercised by at
-least one downstream repository. Until then, downstream repositories vendor the
-P06 commit and record the commit SHA.
+`1.0.0-rc.1` is the first vendorable release tag. Downstream repositories
+vendor its complete snapshot, record the manifest hash and source commit, and
+run the contract check in CI. `1.0.0` is cut only after the adoption gate in
+[Adoption](adoption.md) is satisfied.
 
 ## Compatibility rules
 

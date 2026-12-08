@@ -269,6 +269,26 @@ Rules:
 - Registration is rate-limited per source and per public key.
 - The returned access and refresh tokens follow 7.3.
 
+### 7.5 Identity key rotation
+
+A nest identity key is the Ed25519 key advertised as `public_key` in the nest
+well-known document. Rotation is an operator action with a strict order:
+
+1. Generate the new key pair and persist it safely.
+2. Publish the new `public_key` in `/.well-known/huginn` while the old key still
+   accepts the current listing.
+3. Submit the signed flock update with the new key. The flock fetches the
+   well-known document, requires `public_key` to match the signed key and
+   `nest.public_url` to match the signed URL, and replaces the listing.
+4. After a successful update, the old key MUST NOT authorize a registration,
+   update, delete, or listing. A request signed with the old key returns
+   `401 invalid_signature`.
+
+A flock MUST NOT accept a key that is not present in the fetched well-known
+document. A nest MUST NOT publish a new key and continue signing with the old
+one. User key rotation is not part of v1; a user who loses a key creates a new
+identity and is treated as a new account.
+
 ## 8. Idempotency
 
 - Message creation carries a client-generated `nonce`: 16 to 128 printable
