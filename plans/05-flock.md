@@ -65,7 +65,7 @@ Read first: `AGENTS.md`, `docs/PLAN.md`, `docs/PROGRESS.md`,
   `POST /api/v1/challenges`, `POST /api/v1/nests`, `PUT
   /api/v1/nests/{nest_id}`, and `DELETE /api/v1/nests/{nest_id}` to
   `openapi/flock.v1.yaml`, with fixtures and the canonical signing bytes.
-- [ ] **Task 3 — Directory search and detail.** Add the list response,
+- [x] **Task 3 — Directory search and detail.** Add the list response,
   `GET /api/v1/nests` with text, tag, feature, API-version, sort, limit, and
   cursor filters, and `GET /api/v1/nests/{nest_id}`, with fixtures and
   visibility rules.

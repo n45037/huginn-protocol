@@ -28,6 +28,8 @@ tags:
     description: Public documents used to find and configure a flock.
   - name: Registration
     description: Signed nest registration, listing update, and deletion.
+  - name: Directory
+    description: Public listing search and detail.
 paths:
   /.well-known/huginn-flock.json:
     get:
@@ -99,6 +101,45 @@ paths:
         '503':
           $ref: '#/components/responses/Unavailable'
   /api/v1/nests:
+    get:
+      tags:
+        - Directory
+      operationId: searchFlockNests
+      summary: Search public nest listings
+      description: |
+        Returns a paged list of `listed` and `unreachable` records. Delisted
+        records are excluded. Filters combine with AND. `tag` and `feature` are
+        repeatable and require every supplied value. Sorting is deterministic
+        with `nest_id` as the tie-breaker. Cursors are opaque and bound to the
+        filter set.
+      parameters:
+        - $ref: '#/components/parameters/Query'
+        - $ref: '#/components/parameters/TagFilter'
+        - $ref: '#/components/parameters/FeatureFilter'
+        - $ref: '#/components/parameters/ApiVersionFilter'
+        - $ref: '#/components/parameters/Sort'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: Paged listings.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+            Huginn-Spec-Version:
+              $ref: '#/components/headers/SpecVersion'
+          content:
+            application/json:
+              schema:
+                $ref: '../schemas/flock/listing-list-response.yaml'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
     post:
       tags:
         - Registration
@@ -147,6 +188,37 @@ paths:
         '503':
           $ref: '#/components/responses/Unavailable'
   /api/v1/nests/{nest_id}:
+    get:
+      tags:
+        - Directory
+      operationId: getFlockNest
+      summary: Fetch one public listing
+      description: |
+        Returns a `listed` or `unreachable` record. An unknown or delisted
+        record returns `404 not_found` without revealing whether a hidden record
+        exists.
+      parameters:
+        - $ref: '#/components/parameters/NestId'
+      responses:
+        '200':
+          description: Public listing.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+            Huginn-Spec-Version:
+              $ref: '#/components/headers/SpecVersion'
+          content:
+            application/json:
+              schema:
+                $ref: '../schemas/flock/listing.yaml'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
     put:
       tags:
         - Registration
@@ -250,6 +322,91 @@ components:
       schema:
         type: string
         pattern: '^nst_[0-9A-HJKMNP-TV-Z]{26}$'
+    Query:
+      name: q
+      in: query
+      required: false
+      description: >-
+        Case-insensitive text search over listing name and description. The
+        value is trimmed before matching.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 200
+    TagFilter:
+      name: tag
+      in: query
+      required: false
+      description: >-
+        Repeatable. A listing matches only when it carries every supplied tag.
+      style: form
+      explode: true
+      schema:
+        type: array
+        maxItems: 10
+        uniqueItems: true
+        items:
+          type: string
+          minLength: 1
+          maxLength: 32
+          pattern: '^[a-z0-9][a-z0-9-]*$'
+    FeatureFilter:
+      name: feature
+      in: query
+      required: false
+      description: >-
+        Repeatable. A listing matches only when every supplied feature flag is
+        true.
+      style: form
+      explode: true
+      schema:
+        type: array
+        maxItems: 32
+        uniqueItems: true
+        items:
+          type: string
+          pattern: '^[a-z][a-z0-9_]*$'
+    ApiVersionFilter:
+      name: api_version
+      in: query
+      required: false
+      description: REST API version the listing must advertise.
+      schema:
+        type: string
+        pattern: '^v[1-9]\d*$'
+    Sort:
+      name: sort
+      in: query
+      required: false
+      description: >-
+        Result order. `name` is case-insensitive ascending; `last_seen` and
+        `created` are newest first. `nest_id` ascending is the tie-breaker.
+      schema:
+        type: string
+        enum:
+          - name
+          - last_seen
+          - created
+        default: name
+    Limit:
+      name: limit
+      in: query
+      required: false
+      description: Maximum number of items to return.
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 50
+    Cursor:
+      name: cursor
+      in: query
+      required: false
+      description: Opaque cursor from the previous page.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 2048
   headers:
     RequestId:
       description: Opaque request identifier for diagnostics.

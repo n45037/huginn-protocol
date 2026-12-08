@@ -75,6 +75,11 @@ fixtures:
     invalid:
       - fixtures/invalid/flock/listing-bad-status.json
       - fixtures/invalid/flock/listing-bad-nest-id.json
+  - schema: schemas/flock/listing-list-response.yaml
+    golden:
+      - fixtures/golden/flock/listing-list-response.json
+    invalid:
+      - fixtures/invalid/flock/listing-list-response-missing-page.json
   - schema: schemas/nest/auth-challenge-request.yaml
     golden:
       - fixtures/golden/nest/auth-challenge-request.json
