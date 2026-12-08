@@ -7,7 +7,7 @@ implementations vendor them. It is updated with every release.
 
 | Spec version | Status | Tag | Notes |
 |---|---|---|---|
-| `1.0.0-draft` | draft | `spec-v1.0.0-draft` | P01 foundation plus the P02 auth/nest API, P03 gateway events, P04 media signaling, and P05 flock directory working tree |
+| `1.0.0-draft` | draft | `spec-v1.0.0-draft` | P01 foundation plus the P02 auth/nest API, P03 gateway events, P04 media signaling, P05 flock directory, and P06 compatibility tooling working tree |
 
 A draft may change between commits. Once a release tag is published, the tag is
 immutable and v1 is additive-only.
@@ -68,18 +68,53 @@ immutable and v1 is additive-only.
   prefix. Older clients ignore unknown codes and IDs.
 - Flock listings are discovery hints. A client MUST verify the nest directly
   over TLS and MUST NOT treat flock metadata as an identity assertion.
+- P06 adds tooling only: `docs/versioning.md`, `docs/codegen.md`,
+  `docs/contracts.md`, the codegen script, snapshot builder, contract runner,
+  and CI jobs. It does not change any wire field, endpoint, opcode, event,
+  error code, or permission bit.
 
 ## Implementation matrix
 
-| Implementation | Repository | Vendored spec | REST v1 | Gateway v1 | Flock API v1 | Status |
-|---|---|---|---|---|---|---|
-| Huginn Nest | `huginn-nest` | none | no | no | n/a | not started |
-| Huginn Client | `huginn-client` | none | no | no | n/a | not started |
-| Huginn Flock | `huginn-flock` | none | n/a | n/a | no | not started |
+| Implementation | Repository | Vendored spec | Contract check | Generated types | REST v1 | Gateway v1 | Flock API v1 | Status |
+|---|---|---|---|---|---|---|---|---|
+| Huginn Nest | `huginn-nest` | none | none | not adopted | no | no | n/a | not started |
+| Huginn Client | `huginn-client` | none | none | not adopted | no | no | n/a | not started |
+| Huginn Flock | `huginn-flock` | none | none | not applicable | n/a | n/a | no | not started |
 
 `none` means the repository has not vendored a snapshot yet. Downstream
 repositories record the exact value of `SPEC_VERSION` in their vendored `spec/`
-directory.
+directory. `Contract check` becomes `passing` only when the downstream CI runs
+the check from [Contracts](contracts.md) against its vendored snapshot.
+
+The generated Go and Rust types from [Codegen](codegen.md) are optional
+structural aids. An implementation may consume them, generate its own types, or
+use hand-written types; the schemas remain normative.
+
+## Contract snapshots
+
+A snapshot is the unit of vendoring. `make snapshot` writes
+`dist/spec-snapshot/` with a `manifest.json` of SHA-256 hashes. Downstream CI
+runs:
+
+```bash
+node scripts/contract-check.mjs --spec spec
+```
+
+The check verifies the manifest hashes, all five version sources, schema
+coverage, and every golden and invalid fixture. A modified vendored snapshot
+fails. See [Contracts](contracts.md) for the complete flow.
+
+Current snapshot status:
+
+| Consumer | Snapshot | `SPEC_VERSION` recorded | Hash recorded | Contract check |
+|---|---|---|---|---|
+| `huginn-nest` | none | no | no | not running |
+| `huginn-client` | none | no | no | not running |
+| `huginn-flock` | none | no | no | not running |
+
+The first release tag should be cut after the snapshot flow is exercised by at
+least one downstream repository. Until then, downstream repositories vendor the
+P06 commit and record the commit SHA.
 
 ## Compatibility rules
 
@@ -92,10 +127,14 @@ directory.
 - Published tags are immutable. A correction ships as a new patch version.
 - Adding a required request field, removing a field, changing a field type, or
   changing the meaning of an existing value is breaking.
+- Tooling changes, fixture documentation, and generated-type layout are not
+  wire changes, but a fixture change still requires a schema review.
 
 ## Verification
 
-Downstream repositories vendor this repository under `spec/` and run the
-fixtures from `fixtures/` in their own CI. The mapping from fixture to schema is
-recorded in `fixtures/manifest.yaml`; `make fixtures` in this repository runs
-the same checks.
+Downstream repositories vendor this repository's snapshot under `spec/` and run
+`node scripts/contract-check.mjs --spec spec` in their own CI. The mapping from
+fixture to schema is recorded in `fixtures/manifest.yaml`; `make check` and
+`make snapshot-check` in this repository run the same checks. A downstream
+`passing` entry in the implementation matrix means the contract check runs on
+every change, not that the implementation is feature-complete.

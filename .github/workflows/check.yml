@@ -11,8 +11,9 @@ permissions:
 
 jobs:
   check:
-    name: Contract checks
+    name: Lint, validate, and fixtures
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -23,3 +24,40 @@ jobs:
           cache: npm
       - name: Run lint, validation, and fixtures
         run: make check
+
+  contract:
+    name: Snapshot contract check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Build and verify the specification snapshot
+        run: make snapshot-check
+
+  codegen:
+    name: Generated Go and Rust types
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: stable
+          cache: false
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+      - name: Generate and compile both languages
+        run: make codegen-check

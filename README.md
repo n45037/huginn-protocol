@@ -68,15 +68,17 @@ P02, P03, P04, or P05.
 | `asyncapi/` | AsyncAPI 3.1 document for the gateway |
 | `schemas/` | Shared JSON Schema 2020-12 definitions |
 | `fixtures/` | Golden and invalid examples used by contract tests |
-| `docs/` | Conventions, compatibility, gateway lifecycle, event catalog, media rules, and flock directory |
+| `docs/` | Conventions, compatibility, versioning, gateway lifecycle, events, media, flock, codegen, and contracts |
 | `plans/` | Chunked implementation plan for this repository |
-| `scripts/` | Validation and fixture tooling |
+| `scripts/` | Validation, fixture, codegen, snapshot, contract, and release tooling |
+| `dist/` | Generated code and snapshots (gitignored) |
 
 ## Prerequisites
 
-- Node.js 22 or newer (Node 26 is used in CI)
+- Node.js 22 or newer (Node 22 is used in CI)
 - npm
 - GNU Make
+- Go and Cargo are required only for `make codegen-check`
 
 Install the toolchain once, then run the full check:
 
@@ -87,7 +89,8 @@ make check
 
 `make check` runs linting, validates the OpenAPI and AsyncAPI documents, and
 executes every fixture against its schema. The Makefile runs `npm ci`
-automatically when dependencies are missing or out of date.
+automatically when dependencies are missing or out of date. CI runs `make
+check`, `make snapshot-check`, and `make codegen-check` as separate jobs.
 
 | Command | Purpose |
 |---|---|
@@ -109,6 +112,12 @@ automatically when dependencies are missing or out of date.
 `huginn-nest`, `huginn-client`, and `huginn-flock` vendor a pinned snapshot of
 this repository in `spec/` and record the spec version in `SPEC_VERSION`.
 Protocol changes start here, then land in nest and flock, then in client.
+
+Build a snapshot with `make snapshot`, or verify a vendored one with
+`make contract-check SPEC_DIR=../nest/spec`. The contract check verifies the
+manifest hashes, version sources, schema coverage, and every fixture. Generated
+Go and Rust types are available from `make codegen` when an implementation
+wants them; they are structural aids, not a replacement for the schemas.
 
 ## Examples and secrets
 
