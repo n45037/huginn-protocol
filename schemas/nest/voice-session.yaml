@@ -54,8 +54,9 @@ properties:
       v1 servers set true; clients honor the field rather than assume it.
   ice_servers:
     type: array
-    description: ICE servers the client uses for this session.
-    minItems: 1
+    description: >-
+      ICE servers the client uses for this session. May be empty for loopback
+      or LAN-only deployments; STUN is otherwise configured by default.
     maxItems: 16
     items:
       $ref: ./ice-server.yaml

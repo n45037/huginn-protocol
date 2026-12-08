@@ -240,6 +240,7 @@ fixtures:
   - schema: schemas/nest/voice-session.yaml
     golden:
       - fixtures/golden/nest/voice-session.json
+      - fixtures/golden/nest/voice-session-no-ice-servers.json
     invalid:
       - fixtures/invalid/nest/voice-session-missing-ice-servers.json
       - fixtures/invalid/nest/voice-session-bad-channel.json

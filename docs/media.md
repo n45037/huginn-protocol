@@ -279,6 +279,9 @@ previous value.
   included in gateway events, or reused after the session ends.
 - STUN is configured by default. TURN is optional and is documented by the
   operator. A nest behind NAT SHOULD provide TURN.
+- `ice_servers` may be empty only for loopback or LAN-only deployments where
+  host candidates are sufficient. A nest reachable across the internet SHOULD
+  advertise at least one STUN or TURN server.
 - If TURN credentials expire during a long session, the client keeps the
   established ICE path. A new ICE restart may require leaving and joining again.
 

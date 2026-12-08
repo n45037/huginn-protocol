@@ -10,11 +10,11 @@ Updated: 2026-12-08 by OpenCode
   `/Users/killer-whale/.opencode/plan/huginn-master-plan.md` or the chunk index
   before writing flock schemas.
 - **Validation:** `make check` is green. It runs:
-  - `make lint`: parses 86 YAML and 162 JSON files, checks relative Markdown
+  - `make lint`: parses 86 YAML and 163 JSON files, checks relative Markdown
     links, verifies 4 AGPL source headers, and checks that `SPEC_VERSION`
     matches both specs and the well-known fixture.
   - `make validate`: Redocly OpenAPI lint and AsyncAPI parser validation.
-  - `make fixtures`: 85 golden and 75 invalid fixtures across 81 schemas, with
+  - `make fixtures`: 86 golden and 75 invalid fixtures across 81 schemas, with
     coverage enforcement.
 - **What works:**
   - P01–P03 remain intact: conventions, discovery, auth, nest info, gateway
@@ -48,8 +48,9 @@ Updated: 2026-12-08 by OpenCode
   - Chunk file `plans/04-media.md` is materialized and all task boxes are
     checked.
   - Commits: `37af91b` (media architecture docs), `351e6d5` (voice REST
-    contract), `1fa8835` (`VOICE_SIGNAL` and cross-links), and the hand-off
-    commit.
+    contract), `1fa8835` (`VOICE_SIGNAL` and cross-links), `2d8b924`
+    (hand-off), and a follow-up fix that allows an empty `ice_servers` list for
+    loopback or LAN-only deployments.
 - **What is missing or inconsistent:**
   - P05 is not started. `openapi/flock.v1.yaml`, all flock schemas, flock
     fixtures, and the signed registration/search/admin contract are missing.
@@ -197,7 +198,7 @@ Updated: 2026-12-08 by OpenCode
 | OpenAPI flock spec | missing |
 | AsyncAPI gateway spec | v1 draft: HELLO, IDENTIFY, READY, HEARTBEAT, VOICE_SIGNAL, DISPATCH, plus 22 event messages |
 | JSON Schemas | 81: 5 common, 48 nest, 28 gateway |
-| Fixtures | 160: 85 golden, 75 invalid |
+| Fixtures | 161: 86 golden, 75 invalid |
 | Validation | `make check` green from clean install |
 | CI | GitHub Actions `Check` workflow |
 | Current chunk | P04 complete |
