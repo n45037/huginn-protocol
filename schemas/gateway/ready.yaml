@@ -1,9 +1,9 @@
 $schema: https://json-schema.org/draft/2020-12/schema
 title: GatewayReady
 description: >-
-  Successful IDENTIFY response. Carries the authenticated user, negotiated
-  heartbeat policy, resume token, and the latest sequence at the time READY was
-  produced.
+  Successful IDENTIFY response. Carries the authenticated user, the gateway
+  session identifier, negotiated heartbeat policy, resume token, and the latest
+  sequence at the time READY was produced.
 type: object
 required:
   - op
@@ -15,6 +15,7 @@ properties:
     type: object
     required:
       - gateway_version
+      - session_id
       - resumed
       - resume_token
       - resume_expires_at
@@ -26,6 +27,15 @@ properties:
       gateway_version:
         type: string
         pattern: '^[1-9]\d*$'
+      session_id:
+        type: string
+        description: >-
+          Opaque gateway session identifier for diagnostics and logs. It is not
+          a credential, does not authenticate a connection, and is not used for
+          resume.
+        minLength: 16
+        maxLength: 128
+        pattern: '^[A-Za-z0-9._~-]+$'
       resumed:
         type: boolean
         description: >-

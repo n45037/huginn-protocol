@@ -33,6 +33,24 @@ Message types:
 | `HEARTBEAT` | both | `../schemas/gateway/heartbeat.yaml` | Liveness and sequence acknowledgement |
 | `DISPATCH` | gateway to client | `../schemas/gateway/dispatch.yaml` | Sequenced event envelope |
 
+### 1.1 Opcode decisions
+
+The P01 lifecycle is the canonical v1 handshake. The earlier design sketch in
+the master plan listed separate `RESUME`, `RESUMED`, `HEARTBEAT_ACK`, and
+`INVALID_SESSION` opcodes. v1 does **not** define them, because the shipped
+flow already covers each case without a second mechanism:
+
+- Resume is `IDENTIFY.d.resume_token`; acceptance is `READY.d.resumed`.
+- Heartbeat acknowledgement is a client `HEARTBEAT` with `ack_seq`.
+- A rejected resume returns `READY` with `resumed` false, not
+  `INVALID_SESSION`.
+- A failed session closes with `4001`, `4002`, `4003`, `4008`, or `4010` as
+  appropriate.
+
+Adding duplicate opcodes later would be additive, but implementations MUST NOT
+invent them before this document defines them. The event catalog is in
+[`events.md`](events.md).
+
 ## 2. Connection lifecycle
 
 1. The client opens the WSS connection. It sends nothing until `HELLO` arrives.
@@ -103,6 +121,8 @@ closes with `4010`.
 
 - `user` is the authenticated user summary.
 - `gateway_version` is the negotiated version.
+- `session_id` is an opaque identifier for this connection. It is for logs and
+  diagnostics only; it is not a credential and is not used for resume.
 - The heartbeat interval, heartbeat timeout, and payload limit from `HELLO`
   remain fixed for the connection.
 - `last_seq` is the highest sequence applied to this user when `READY` was
@@ -170,7 +190,10 @@ Each `DISPATCH` carries one event:
   still advance its processed sequence.
 - `d.data` is an object whose shape is defined by the event type.
 
-P01 defines the envelope only. Concrete event types are added additively.
+The envelope is open: clients MUST ignore an event type they do not know and
+MUST still advance their processed sequence. Known event names, payloads,
+audiences, and retention-prune semantics are defined in
+[`events.md`](events.md). A new event type is an additive v1 change.
 
 ## 8. Resume and reconnect
 
@@ -188,7 +211,8 @@ To resume:
 4. If the token is expired, unknown, or no longer replayable, the gateway still
    authenticates normally, returns `READY.resumed` false with a new token, and
    starts at the current `last_seq`. The client discards cached gateway state
-   and refetches through REST.
+   and refetches through REST. A failed resume is never reported with a separate
+   error opcode; `READY.resumed` false is the complete signal.
 
 The gateway MUST retain resumable events for at least 5 minutes; the exact
 window is advertised in `HELLO.resume_window_ms`. A resume MUST NOT skip or

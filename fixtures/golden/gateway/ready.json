@@ -2,6 +2,7 @@
   "op": "READY",
   "d": {
     "gateway_version": "1",
+    "session_id": "test-only-gateway-session-0001",
     "resumed": false,
     "resume_token": "test-only-resume-token-0001",
     "resume_expires_at": "2026-12-08T12:05:00.000Z",

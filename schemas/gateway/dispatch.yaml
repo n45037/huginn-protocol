@@ -1,8 +1,9 @@
 $schema: https://json-schema.org/draft/2020-12/schema
 title: GatewayDispatch
 description: >-
-  Server event envelope. Event payloads are defined by their event name in
-  later releases; clients ignore events they do not know.
+  Server event envelope. Known event types and their payload schemas are listed
+  in `docs/events.md`; clients ignore events they do not know and still advance
+  their sequence.
 type: object
 required:
   - op
