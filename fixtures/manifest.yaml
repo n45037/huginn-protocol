@@ -228,3 +228,38 @@ fixtures:
       - fixtures/golden/gateway/dispatch.json
     invalid:
       - fixtures/invalid/gateway/dispatch-missing-seq.json
+  - schema: schemas/gateway/events/message-create.yaml
+    golden:
+      - fixtures/golden/gateway/message-create.json
+    invalid:
+      - fixtures/invalid/gateway/message-create-wrong-event.json
+  - schema: schemas/gateway/events/message-update.yaml
+    golden:
+      - fixtures/golden/gateway/message-update.json
+    invalid:
+      - fixtures/invalid/gateway/message-update-missing-data.json
+  - schema: schemas/gateway/events/message-delete.yaml
+    golden:
+      - fixtures/golden/gateway/message-delete.json
+    invalid:
+      - fixtures/invalid/gateway/message-delete-missing-channel.json
+  - schema: schemas/gateway/events/reaction-add.yaml
+    golden:
+      - fixtures/golden/gateway/reaction-add.json
+    invalid:
+      - fixtures/invalid/gateway/reaction-add-zero-count.json
+  - schema: schemas/gateway/events/reaction-remove.yaml
+    golden:
+      - fixtures/golden/gateway/reaction-remove.json
+    invalid:
+      - fixtures/invalid/gateway/reaction-remove-negative-count.json
+  - schema: schemas/gateway/events/typing-start.yaml
+    golden:
+      - fixtures/golden/gateway/typing-start.json
+    invalid:
+      - fixtures/invalid/gateway/typing-start-no-milliseconds.json
+  - schema: schemas/gateway/events/messages-pruned.yaml
+    golden:
+      - fixtures/golden/gateway/messages-pruned.json
+    invalid:
+      - fixtures/invalid/gateway/messages-pruned-zero-count.json
