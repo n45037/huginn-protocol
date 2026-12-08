@@ -4,346 +4,278 @@ Updated: 2026-12-08 by OpenCode
 
 ## Hand-off
 
-- **Last session:** 2026-12-08 — completed P06 (compatibility harness) end to
-  end.
-- **Current chunk:** P06 — complete. P06 is the last materialized protocol
-  chunk. **Next work:** release review and downstream adoption, not a new
-  chunk. Decide the release identifier, bump `SPEC_VERSION` plus the five
-  version sources, promote the changelog, update `docs/compatibility.md`, then
-  run `make release-check` and `make release` from a clean commit. After that,
-  vendor the snapshot into `huginn-nest`, `huginn-flock`, and `huginn-client`.
-- **Validation:** all green except the intentional release gate:
-  - `make check`: 99 YAML, 195 JSON, 23 Markdown, 9 source headers, spec
-    `1.0.0-draft`; both OpenAPI documents and the AsyncAPI document valid;
+- **Last session:** 2026-12-08 — completed P07 and published the
+  `1.0.0-rc.1` release candidate.
+- **Current chunk:** P07 — complete. **Next chunk:** P08 — Stable release. It is
+  **blocked** on downstream adoption: `huginn-nest`, `huginn-flock`, and
+  `huginn-client` must each vendor the `1.0.0-rc.1` snapshot, record its
+  manifest hash and source commit, and pass the contract check. Do not start
+  P08 until that is true or an explicit exception is recorded.
+- **Validation:** green:
+  - `make check`: 99 YAML, 195 JSON, 37 Markdown, 9 source headers, spec
+    `1.0.0-rc.1`; both OpenAPI documents and the AsyncAPI document valid;
     99 golden, 94 invalid, 93 schemas covered.
   - `make codegen-check`: 143 types in 6 files, deterministic; Go builds; Rust
     compiles and all 99 generated fixture tests pass.
-  - `make snapshot-check`: 305-file snapshot built and verified with manifest
-    hashes.
-  - `make release-check`: exits 1 because `spec-v1.0.0-draft` already exists.
-    This is the intended gate until `SPEC_VERSION` is bumped for the next
-    release.
+  - `make snapshot-check`: 317 content files plus `manifest.json`; manifest
+    verified.
+  - `make release-check`: passes; `spec-v1.0.0-rc.1` was available before
+    tagging.
+  - Snapshot manifest SHA-256:
+    `6a09762d8d20739209ea94e11756774616f0623ee31f21b0957972ccbc153a5b`.
+  - Source commit before tagging: `12c5091173c7c88151eb70a259e91901fda7bc2a`.
 - **What works:**
-  - P01–P05 remain intact: conventions, discovery, auth, nest info, gateway
-    lifecycle, REST auth/users/roles/members/settings/retention/rooms/channels/
+  - P01–P06 remain intact: conventions, discovery, auth, nest info, gateway
+    lifecycle, REST users/roles/members/settings/retention/rooms/channels/
     messages/embeds/reactions/attachments, 22 dispatch event schemas, voice
-    sessions plus `VOICE_SIGNAL`, and the flock directory.
-  - P06 adds `docs/versioning.md`: spec SemVer, draft versus released versions,
-    tag immutability, changelog rules, release checklist, deprecation windows,
-    and downstream pinning.
-  - P06 adds `scripts/release-check.mjs` and `make release-check`. It verifies
-    `SPEC_VERSION`, the five version sources, the changelog heading, tag
-    grammar, and tag absence; `--require-clean` adds the clean-tree check.
-    `make release` depends on it, re-checks the tree, and creates
-    `spec-v<SPEC_VERSION>`.
-  - P06 adds `scripts/codegen.mjs` and `docs/codegen.md`. It generates Go
-    package `huginnwire` and Rust crate `huginn-wire` from every schema into
-    gitignored `dist/codegen/`. The generator handles objects, refs, arrays,
-    maps, nullable unions, `allOf` merging, object-or-null `oneOf`, and
-    constraint-only `anyOf`/`if`/`then`; unsupported shapes fail with a file and
-    JSON Pointer location.
-  - The generated Rust crate includes `tests/fixtures.rs`, which deserializes
-    every golden fixture in `fixtures/manifest.yaml` into its generated type.
-    `make codegen-check` verifies deterministic output, builds Go, and runs the
-    99 Rust tests.
-  - P06 extracts `scripts/lib/fixtures.mjs` and keeps
-    `scripts/validate-fixtures.mjs` behavior unchanged.
-  - P06 adds `scripts/snapshot.mjs`, `scripts/contract-check.mjs`, and
-    `docs/contracts.md`. `make snapshot` writes a deterministic
-    `dist/spec-snapshot/` with `manifest.json` (`format: 1`, `spec_version`,
-    sorted SHA-256 file map, no timestamps). `make snapshot-check` verifies it;
-    `make contract-check SPEC_DIR=<path>` verifies a downstream vendored tree.
-  - The contract check verifies manifest hashes, rejects unlisted files under
-    `openapi/`, `asyncapi/`, `schemas/`, and `fixtures/`, checks all five
-    version sources, and runs the full fixture suite through the shared engine.
-  - `docs/compatibility.md` now has implementation, snapshot, and generated-type
-    columns plus the downstream contract-check flow.
-  - CI has three jobs: `check` (lint/validate/fixtures), `contract`
-    (`make snapshot-check`), and `codegen` (Go and Rust setup plus
-    `make codegen-check`).
-  - Chunk file `plans/06-compatibility.md` is complete with all task boxes
-    checked.
-  - Commits: `77f24f6` (release/versioning policy), `aa0481a` (Go/Rust
-    codegen), `c45b51a` (snapshot and contract checker), `e8a302d` (CI and
-    compatibility matrix), and the hand-off commit.
-- **What is missing or inconsistent:**
-  - P06 is complete and no P07 exists in the master plan. Do not invent a new
-    chunk; the next unit is release review and downstream adoption.
-  - `SPEC_VERSION` remains `1.0.0-draft`. The `spec-v1.0.0-draft` tag is still a
-    P01 snapshot; the P02–P06 working tree is untagged.
-  - The release identifier is undecided. P02–P05 are additive wire changes and
-    P06 is tooling-only, so `1.1.0-draft` is reasonable; alternatively keep
-    drafting until the first stable `1.0.0`. Do not reuse `1.0.0-draft`.
-  - `docs/errors.md` and `docs/adr/` are still missing. Error behavior is
-    consolidated in `docs/conventions.md`; versioning is now in
-    `docs/versioning.md`.
-  - No downstream repository has vendored a snapshot, recorded its hash, or run
-    the contract check. The compatibility matrix still shows all three as not
-    started.
-  - Generated output is not committed. A downstream repository that wants a
-    committed generated snapshot must run `make codegen` against its vendored
-    spec and record that the file is generated.
-  - GitHub Actions use version tags (`actions/checkout@v4`, `setup-go@v5`,
-    `dtolnay/rust-toolchain@stable`), not commit SHAs. Decide whether to pin
-    SHAs for supply-chain hardening.
-  - `release-check` inspects local tags only. It does not check the remote or
-    verify that a pushed tag matches the local one.
-  - The snapshot's `manifest.json` intentionally has no source-commit field, so
-    determinism does not depend on git. Downstream repositories record the
-    source commit separately.
-  - All prior P05 open questions about flock paths, nest well-known metadata,
-    key rotation, health checks, report retention, and admin token scoping
-    remain open. They are not regressions.
-  - Video and screen-share remain forward-compatible only; TURN region policy,
-    flock federation, and a flock audit endpoint remain out of scope for v1.
+    sessions plus `VOICE_SIGNAL`, the flock directory, codegen, snapshots, and
+    the contract runner.
+  - P07 adds `docs/errors.md` as the single REST/gateway/media error catalog.
+    `docs/conventions.md`, `docs/gateway.md`, and `docs/media.md` link to it;
+    their duplicate tables were removed.
+  - P07 adds nine ADRs under `docs/adr/` with an index: wire model, schema
+    toolchain, identifiers, identity and token rotation, pagination, gateway
+    sessions, errors and request IDs, compatibility, and media signaling.
+  - P07 records the v1 decisions: flock paths and well-known metadata, nest key
+    rotation, health-check interval and failure threshold, unreachable search
+    visibility, report retention and admin scope, presence aggregation, voice
+    and video scope, mentions, attachment URLs, reaction encoding, registration,
+    and flock federation/audit scope.
+  - P07 adds `docs/adoption.md` with the snapshot, manifest, CI, baseline-gap,
+    and stable-release gate instructions.
+  - P07 updates release-candidate policy in `docs/versioning.md`, the
+    compatibility matrix, the changelog, README, and PLAN.
+  - `1.0.0-rc.1` is published as the immutable `spec-v1.0.0-rc.1` tag. The
+    snapshot has 317 content files and a verified SHA-256 manifest.
+  - Chunk file `plans/07-release-candidate.md` is complete with all boxes
+    checked. `plans/08-stable-release.md` is materialized and blocked.
+  - Commits: `4ee0ff8` (error contract), `d4e9b72` (ADRs), `8397e5b` (v1
+    decisions and adoption), `12c5091` (RC version bump), and the hand-off
+    commit that carries the RC tag.
+- **What is missing or incomplete:**
+  - P08 is not started. Stable `1.0.0` is blocked on downstream adoption.
+  - No downstream repository has vendored the RC, recorded its manifest hash,
+    or run the contract check. The compatibility matrix still shows all three as
+    not started.
+  - The RC is internally consistent but has not been implemented end to end.
+    `docs/media.md` section 6.1 lists the Pion/webrtc-rs validation criteria;
+    those are the first behavioral checks downstream must perform.
+  - Known downstream baseline gaps are recorded in `docs/adoption.md`: nest
+    serves the wrong well-known path and provisional shapes, both Go repos use
+    a non-protocol error envelope, both `sync-spec` scripts copy only contract
+    directories, and the client has no spec or CI yet.
+  - Generated Go/Rust types are still on demand. No generated code is committed.
+  - GitHub Actions use version tags, not commit SHAs. This remains a supply-chain
+    decision, not a release blocker.
+  - P08 requires a version bump to `1.0.0` after adoption; do not reuse or move
+    the RC tag.
 - **Traps:**
   - v1 is additive-only. Never remove or rename a field, endpoint, opcode,
-    event, close code, error code, or permission bit. Breaking changes require
-    v2 and a migration guide.
-  - `spec-v1.0.0-draft` is immutable. Do not move, delete, or re-tag it. A new
-    tag must be published for the current working tree or any later release.
-  - Because the published tag is P01-only, downstream repositories must vendor
-    the P06 commit or its snapshot, not the P01 tag.
+    event, close code, error code, permission bit, or ID prefix within v1.
+  - `spec-v1.0.0-rc.1` is immutable. A defect found during adoption produces
+    `1.0.0-rc.2`, never a moved `rc.1`.
+  - `spec-v1.0.0-draft` is an immutable P01 snapshot. Never move, delete, or
+    reuse it.
+  - `make release-check` passes for `1.0.0-rc.1` now that the tag exists only
+    because the tag was created after the check. A future release must bump
+    `SPEC_VERSION` first; release-check will (correctly) fail if the current
+    version's tag already exists.
   - `SPEC_VERSION` must match `info.version` in `openapi/nest.v1.yaml`,
-    `openapi/flock.v1.yaml`, and `asyncapi/gateway.v1.yaml`, and `spec_version`
-    in both well-known golden fixtures. `make lint` and the contract check
-    enforce this.
-  - `make release-check` fails on the current version because its tag already
-    exists. That is correct. Bump the version before trying to release; do not
-    weaken the check.
-  - The release check accepts an exact `## [<version>]` changelog heading for
-    stable releases and `## [Unreleased]` for drafts. Promote the entries when
-    releasing.
-  - Codegen output lives under `dist/`, which is gitignored and skipped by the
-    linter. Do not commit it unless a downstream repository explicitly asks for
-    a generated snapshot; if committed, keep the AGPL header.
-  - `make codegen-check` requires Go and Cargo. CI installs stable toolchains.
-    `setup-go` caching is disabled because the generated `go.mod` has no
-    committed `go.sum`.
-  - The Rust fixture test uses
-    `include_str!("../../../../fixtures/...")`. Moving the generated crate
-    breaks those paths; update `scripts/codegen.mjs` if the output layout
-    changes.
-  - Generated types are structural. They do not enforce `pattern`, `format`,
-    lengths, ranges, `enum`, `const`, or conditional requirements. The JSON
-    Schemas remain normative.
-  - String enums are generated as strings so additive values still deserialize.
-    Do not "optimize" them into closed enums without revisiting the additive
-    compatibility rule.
-  - `oneOf` with multiple non-object or multiple const alternatives is
-    unsupported and fails codegen. Extend the generator and add a schema case
-    before introducing such a shape. Constraint-only `anyOf` and `if`/`then`
-    are ignored for shape; a conditional that changes an existing field's type
-    is not representable.
-  - Go optional scalars and structs are pointers; optional slices and maps are
-    nilable with `omitempty`. Rust optional fields use `Option<T>` with
-    `skip_serializing_if`. Required nullable fields do not skip, so `null` is
-    preserved.
-  - Snapshots contain `SPEC_VERSION`, `CHANGELOG.md`, `LICENSE`, the contract
-    directories, and `docs/*.md` except `PLAN.md` and `PROGRESS.md`. Adding a
-    contract document changes the snapshot file list; regenerate before
-    pinning.
+    `openapi/flock.v1.yaml`, and `asyncapi/gateway.v1.yaml`, and
+    `spec_version` in both well-known golden fixtures. `make lint` enforces it.
+  - `docs/errors.md` is the canonical error catalog. Do not re-add duplicate
+    code tables to conventions, gateway, or media; link instead.
+  - The nine ADRs are accepted decisions. Do not rewrite an accepted ADR to hide
+    a reversal; add a new ADR and supersede the old one.
+  - The default flock health-check interval is 300 seconds, with three
+    consecutive failures moving `listed` to `unreachable` and one success moving
+    it back. The example now uses `300000`; the schema range is unchanged.
+  - `unreachable` listings stay in public search and detail with their status;
+    `delisted` records stay hidden. Do not "fix" search to hide unreachable
+    records without a new decision.
+  - Nest identity rotation order is fixed: publish the new `public_key`, sign
+    the update with the new key, then reject the old key. A key absent from the
+    well-known document is a `422 verification_failed`.
+  - Presence is aggregated per user: offline if no devices, dnd if any device,
+    else idle if any device, else online.
+  - v1 keeps full `UserSummary` mention snapshots, prefers `/api/v1/` attachment
+    paths while permitting absolute HTTPS, and compares decoded reaction emoji
+    exactly up to 64 Unicode code points. Do not normalize emoji.
+  - `voice.state` has no `connected_at`/`session_started_at` in v1; clients use
+    receipt time. Adding it later is additive.
+  - Video is not required for the first public release. `features.video` stays
+    false in fixtures; the fields remain forward-compatible.
+  - The SDP profile is normative, but Pion v4 / webrtc-rs 0.21 interop is an RC
+    validation criterion. A failure is an RC defect, not a reason to silently
+    change the profile.
+  - Snapshots include `docs/adr/` now. `scripts/snapshot.mjs` walks `docs/`
+    recursively and excludes only `PLAN.md` and `PROGRESS.md`. Adding an ADR
+    changes the snapshot file list.
   - Snapshot determinism depends on sorted paths and no timestamps. Do not add
-    generation times, absolute paths, or environment identifiers to
-    `manifest.json`.
-  - `contract-check` rejects unlisted files under the contract directories.
-    `--allow-unlisted` is for local experiments only; do not use it in
-    downstream CI.
-  - Manifest verification hashes listed files and rejects additions; it does
-    not hash `manifest.json` itself. A corrupt manifest fails parsing or the
-    version check.
-  - Fixtures may use `http` URLs for loopback testing; the normative
-    requirement outside loopback is HTTPS. Do not tighten the pattern without
-    considering the local test story.
+    generation times, absolute paths, environment identifiers, or a source
+    commit to `manifest.json`; downstream records the commit separately.
+  - The snapshot is 317 content files plus `manifest.json` at RC. The manifest
+    hash above is the hash of `manifest.json`, not a single contract file.
+  - `contract-check` rejects unlisted files under `openapi/`, `asyncapi/`,
+    `schemas/`, and `fixtures/`. `--allow-unlisted` is local-only; never use it
+    in downstream CI.
+  - `docs/adoption.md` tells downstream to vendor the entire snapshot, including
+    `manifest.json` and docs. The existing downstream `sync-spec` scripts copy
+    only contract directories and must be changed by their own sessions.
+  - Downstream baseline differences are observations, not permission to weaken
+    the protocol. Protocol changes start here.
+  - Generated types are structural only: no pattern, format, length, range,
+    enum, const, or conditional enforcement. Schemas remain normative.
+  - Codegen supports the documented subset and fails loudly otherwise.
+    `oneOf` with multiple const alternatives is unsupported; extend the
+    generator and add a fixture before introducing such a shape.
+  - The Rust fixture test uses
+    `include_str!("../../../../fixtures/...")`. Moving `dist/codegen/rust`
+    breaks it; update `scripts/codegen.mjs` with the layout.
   - Every schema needs at least one golden fixture in
-    `fixtures/manifest.yaml`. `make fixtures` fails on an uncovered schema,
-    including event, voice, and flock schemas.
-  - JSON Schema files intentionally have no `$id`. Relative file refs are
-    resolved against the file path. Event schemas live in
-    `schemas/gateway/events/`, so the envelope ref is `../dispatch.yaml` and
-    nest refs are `../../nest/...`.
-  - Event schemas validate the complete dispatch, not just `d.data`. When
-    adding an event add the schema, a golden fixture, an invalid fixture, the
-    manifest entry, the AsyncAPI channel message, the `components.messages`
-    entry, the `sendDispatch` operation entry, the `docs/events.md` catalog and
-    schema map, and the changelog.
-  - Event wire names are lowercase dotted and must match
-    `^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$`. Uppercase planning labels such as
-    `MESSAGES_PRUNED` are descriptive only and must never be sent as `d.event`.
-  - P03 deliberately does **not** add `RESUME`, `RESUMED`, `HEARTBEAT_ACK`, or
-    `INVALID_SESSION` opcodes. Resume is `IDENTIFY.d.resume_token`; acceptance
-    is `READY.d.resumed`; heartbeat acknowledgement is a client `HEARTBEAT`;
+    `fixtures/manifest.yaml`. Event schemas validate the complete dispatch, not
+    just `d.data`; adding an event also requires AsyncAPI messages,
+    `sendDispatch`, docs, and fixtures.
+  - Event wire names are lowercase dotted. Uppercase planning labels such as
+    `MESSAGES_PRUNED` are never wire values.
+  - P03 deliberately does not add `RESUME`, `RESUMED`, `HEARTBEAT_ACK`, or
+    `INVALID_SESSION`. Resume is `IDENTIFY.d.resume_token`; acceptance is
+    `READY.d.resumed`; heartbeat acknowledgement is a client `HEARTBEAT`;
     failures use close codes.
-  - P04 deliberately does **not** add a `VOICE_STATE` gateway op. Voice state
-    is REST (`/api/v1/channels/{channel_id}/voice`) and fans out as the
-    `voice.state` dispatch. `VOICE_SIGNAL` is SDP/ICE only and must not mutate
-    roster state.
-  - `VOICE_SIGNAL` consumes no sequence number, is never replayed by resume,
-    and must not be queued unboundedly. It is feature-gated by
-    `features.media`/`features.voice` and the `media.v1` capability.
-  - The client is the polite peer and the server is impolite in perfect
-    negotiation. v1 `VoiceSession.polite` is true; clients honor the field.
-  - Voice sessions do not resume. A gateway reconnect, nest restart, or session
-    move ends the session; the client joins again.
-  - A member has at most one voice session per nest in v1. Joining another
-    channel moves the member and invalidates the old `voice_session_id`.
+  - P04 deliberately does not add a `VOICE_STATE` gateway op. Voice state is
+    REST and fans out as `voice.state`; `VOICE_SIGNAL` is SDP/ICE only.
+  - `VOICE_SIGNAL` consumes no sequence number, is never replayed, and must not
+    be queued unboundedly. It is gated by `features.media`,
+    `features.voice`, and the `media.v1` capability.
+  - The client is the polite peer and the server is impolite. v1 servers set
+    `VoiceSession.polite` true; clients honor the field.
+  - Voice sessions do not resume. A gateway reconnect, nest restart, or move
+    ends the session; the client joins again.
+  - A member has at most one voice session per nest. Joining another channel
+    moves the member and invalidates the old `voice_session_id`.
   - TURN credentials and SDP bodies are sensitive. They must not appear in
-    `DISPATCH` events, logs, or fixtures with real values.
-  - `ice-server.yaml` and `nest/well-known.yaml` use an `if`/`then` that repeats
-    property definitions inside `then`. Redocly warns if `then` requires
-    properties that are not defined in the same subschema; keep the repeated
-    definitions.
-  - The voice endpoints return `404` for hidden channels, not `403`, and
-    `DELETE` is idempotent after the visibility check.
+    dispatches, logs, or fixtures with real values.
+  - `ice-server.yaml` and `nest/well-known.yaml` repeat property definitions in
+    `then` to satisfy Redocly. Do not remove the repetitions.
+  - Voice endpoints return `404` for hidden channels, not `403`, and `DELETE`
+    is idempotent after the visibility check.
   - `POST /voice` returns `201` for a new session and `200` for an unchanged
-    rejoin; clients must accept both.
-  - Permission values are unsigned 64-bit integers encoded as **decimal
-    strings**. Do not send them as JSON numbers.
+    rejoin; clients accept both.
+  - Permission values are unsigned 64-bit integers encoded as decimal strings.
   - The default `@everyone` role cannot be deleted; role delete returns
-    `409 conflict`. Room deletion returns `409 conflict` while the room still
-    has channels. Channel deletion is destructive and queues attachment files.
+    `409 conflict`. Room deletion returns `409 conflict` while channels remain.
   - Message creation needs a `nonce` (16–128 printable ASCII). A replay returns
-    `200` with the original message; a new message returns `201`. Reusing a
+    the original message with `200`; a new message returns `201`. Reusing a
     nonce with different content returns `409 nonce_conflict`.
   - Message pagination accepts at most one of `before`, `after`, or `around`.
     Cursors are opaque.
   - Embeds accept HTTPS URLs only. The nest must not download, proxy, cache, or
     re-host provider media.
-  - Attachments are uploaded first (`message_id` is null), then attached via
-    `attachment_ids` on message create. Download requires bearer auth and
-    `VIEW_CHANNEL`; storage keys are never exposed.
+  - Attachments are uploaded first, then attached with `attachment_ids`.
+    Download requires bearer auth and `VIEW_CHANNEL`; storage keys are never
+    exposed.
   - Retention is a soft global limit. `batch_size` must not exceed
     `max_messages`; enabling it triggers reconciliation and a drain.
-  - P05 normalizes the master-plan flock sketch: flock REST is under
-    `/api/v1`, not `/v1`, and the flock well-known document is
-    `/.well-known/huginn-flock.json`. The normative nest well-known path is
+  - Flock REST lives under `/api/v1`, not `/v1`; the flock well-known document
+    is `/.well-known/huginn-flock.json`; the nest well-known path is
     `/.well-known/huginn`, not `/.well-known/huginn-nest.json`.
-  - The flock canonical signing bytes are exact:
+  - Flock canonical signing bytes are exactly
     `huginn-flock-v1\n{action}\n{nest_id}\n{url}\n{challenge}\n{timestamp}`,
     UTF-8, LF separators, no trailing newline. The URL is bound by the
-    challenge; do not drop it from the challenge request or canonical string.
-  - The flock challenge is valid for 300 seconds, single-use, and bound to
-    action, nest ID, and URL. Verify the signature before consuming the
-    challenge; a failed signature must not consume it.
+    challenge.
+  - Flock challenges are 300-second, single-use, and bound to action, nest ID,
+    and URL. Verify the signature before consuming the challenge.
   - Flock registration verification is synchronous. `422 verification_failed`
     creates no record; an update failure leaves the previous listing unchanged.
   - `listed` and `unreachable` are public; `delisted` is admin-only and returns
-    `404` publicly. A delisted record cannot be re-registered or owner-deleted;
-    only an admin may relist or purge it.
-  - Flock delete is idempotent (`204` after signature verification) but the
-    signed action is carried in the request body. Intermediaries must forward
-    it; a delete without a body is invalid.
-  - Flock admin bearer tokens are operator-issued and valid only on that flock.
-    They are never nest access tokens. Admin responses are not public and must
-    not be cached by shared caches.
-  - Reports use `rpt_` IDs and must never expose reporter identity. `reason` is
-    an open lowercase snake_case token; known values are descriptive.
+    `404` publicly. A delisted record cannot be re-registered or owner-deleted.
+  - Flock delete is idempotent (`204` after signature verification) but carries
+    the signed action in the body; a delete without a body is invalid.
+  - Flock admin tokens are operator-issued and valid only on that flock. They
+    are never nest access tokens. Admin responses are not public.
+  - Reports use `rpt_` IDs and never expose reporter identity. `reason` is an
+    open lowercase snake_case token.
   - Flock verification must enforce the SSRF rules in `docs/flock.md`: public
-    addresses only, no redirect to a private address, at most two redirects,
-    bounded time, 64 KiB body limit, and TLS validation.
-  - `schemas/nest/well-known.yaml` requires `public_key` only when
-    `features.flock_registration` is true. The conditional repeats the
-    `public_key` property in `then` to satisfy Redocly; keep it.
-  - `.npmrc` sets `ignore-scripts=true` for supply-chain hygiene. Do not depend
-    on dependency install scripts.
-  - The Makefile uses `node_modules/.stamp` and runs `npm ci` when
-    `package.json`, `package-lock.json`, or the stamp changes.
-  - `make check` does not run codegen or snapshots. Run `make codegen-check` and
-    `make snapshot-check` separately before a hand-off or release.
-  - `make release` refuses an existing tag or a dirty tree. Run it only after
-    the final commit and only after deciding the next spec version.
+    addresses only, no private redirect, at most two redirects, bounded time,
+    64 KiB body, TLS validation.
+  - `.npmrc` sets `ignore-scripts=true`. Do not depend on install scripts.
+  - The Makefile uses `node_modules/.stamp` and runs `npm ci` when package
+    files or the stamp change.
+  - `make check` does not run codegen or snapshots. Run `make codegen-check`
+    and `make snapshot-check` before a release.
+  - `make release` refuses an existing tag or a dirty tree.
 - **Commands:**
   - `make install` or `npm ci` — install pinned tooling.
   - `make lint` — YAML/JSON parse, Markdown links, AGPL headers, versions.
-  - `make validate` — nest and flock OpenAPI plus AsyncAPI validation.
-  - `make fixtures` — fixture contract tests and schema coverage.
+  - `make validate` — nest/flock OpenAPI plus AsyncAPI validation.
+  - `make fixtures` — fixture tests and schema coverage.
   - `make check` — all of the above.
-  - `make codegen` — write Go/Rust types to `dist/codegen/`.
-  - `make codegen-check` — determinism, Go build, Rust compile, 99 fixture
-    tests.
-  - `make snapshot` — write `dist/spec-snapshot/`.
-  - `make snapshot-check` — build and verify the snapshot.
+  - `make codegen` / `make codegen-check` — generate and verify Go/Rust types.
+  - `make snapshot` / `make snapshot-check` — build and verify the snapshot.
   - `make contract-check SPEC_DIR=../nest/spec` — verify a vendored snapshot.
-  - `node scripts/contract-check.mjs --spec <dir>` — direct contract check.
-  - `make release-check` — version, changelog, and tag gate.
-  - `make release` — tag `SPEC_VERSION`; manual after review.
-  - `git tag -l` — confirm published spec tags.
+  - `make release-check` / `make release` — gate and tag the current version.
+  - `git tag -n99 spec-v1.0.0-rc.1` — inspect the RC tag.
+  - `shasum -a 256 dist/spec-snapshot/manifest.json` — snapshot identity.
 - **Open questions / downstream gaps:**
-  - Decide the next release identifier and publish a new tag. `1.1.0-draft` is
-    reasonable for the additive P02–P05 surface plus tooling; a stable `1.0.0`
-    is also defensible after downstream verification.
-  - Have `huginn-nest`, `huginn-flock`, and `huginn-client` vendor the P06
-    snapshot, record the manifest hash, and run the contract check in CI.
-  - Do downstream repositories want committed generated Go/Rust types, local
-    generation, or no generated types? P06 provides the generator but commits
-    nothing.
-  - Confirm the snapshot contents: should it include `AGENTS.md`, tooling, or
-    the plan, or stay contract-only? Current scope is contract files plus
-    docs.
-  - Confirm whether the snapshot needs a source-commit field. It is omitted for
-    reproducibility; downstream records the commit separately.
-  - Pin GitHub Actions to commit SHAs? Current workflows use major-version tags.
-  - Write `docs/errors.md` and the nine ADRs before or after the first release?
-    They are planned but not blocking the wire contract.
-  - Confirm the flock `/api/v1` paths and
-    `/.well-known/huginn-flock.json` with flock implementers. The master-plan
-    `/v1` and `huginn-nest.json` sketches are not normative.
-  - Confirm whether `public_key`, `tags`, and `software` should live in the nest
-    well-known document or in a separate directory-metadata document. They are
-    additive in v1 either way, but moving them later would be breaking in
-    practice.
-  - Confirm nest identity key rotation. A rotated key must be advertised in the
-    well-known document and the update must be signed with the new key. The
-    flock must not accept a key that does not match the document.
-  - Confirm the health-check failure threshold and whether `unreachable`
-    listings should remain in public search or only in detail. v1 currently
-    returns them in both.
-  - Confirm report retention, admin token scoping, and whether an audit-log
-    endpoint is needed. v1 leaves audit storage to implementations.
-  - Confirm presence aggregation for multiple devices per user.
-  - Confirm the `voice_session_id` format, `VOICE_SIGNAL` `negotiation_id`
-    length, and perfect-negotiation roles with nest and client implementers.
-  - Decide whether video is required for the first public release.
-    `features.video` is false in fixtures and the video codec policy is
-    forward-compatible only.
-  - Confirm the `MUTE_MEMBERS` and `DEAFEN_MEMBERS` bit assignments do not
-    collide with any downstream draft.
-  - Decide whether `voice.state` should gain a `session_started_at` or
-    `connected_at` field for UI ordering. It is optional and additive.
-  - Confirm the exact SDP profile requirements against Pion v4 and webrtc-rs
-    before marking the media contract stable.
-  - Confirm the explicit registration split and `404 not_registered` behavior
-    with nest and client implementers before they implement against the draft.
-  - Confirm that message `mentions` as full `UserSummary` objects is acceptable,
-    or switch to user IDs in a future additive field.
-  - Confirm the reaction emoji path encoding and max length with client
-    implementers.
-  - Confirm attachment URLs as absolute API paths (`/api/v1/...`) versus
-    absolute HTTPS URLs. The schema permits both.
-  - Flock federation, cross-flock search, and cross-flock moderation remain
-    out of scope for v1.
+  - P08 stable `1.0.0` is blocked on adoption by all three repositories. The
+    protocol repository must not cut it on their behalf.
+  - The known downstream baseline gaps in `docs/adoption.md` must be fixed in
+    their own sessions. In particular, do not vendor only `openapi/`,
+    `asyncapi/`, `schemas/`, and `fixtures/`; vendor `manifest.json` and docs.
+  - The media RC validation criteria in `docs/media.md` section 6.1 require a
+    real Pion v4 / webrtc-rs 0.21 interop run before stable.
+  - Do downstream repositories want committed generated types? Current decision
+    is generation on demand; revisit only if they ask.
+  - Should GitHub Actions be pinned to commit SHAs? Not a release blocker.
+  - `spec-v1.0.0-rc.1` is the first tag downstream should vendor. If a real
+    contract defect appears, cut `1.0.0-rc.2` and restart the adoption gate.
+  - Flock federation, cross-flock search, cross-flock moderation, video/screen
+    as a first-release requirement, TURN region policy, and a flock audit
+    endpoint remain out of scope for v1.
 
 ## Current state
 
 | Item | State |
 |---|---|
-| Git repository | `main`, commits through P06, pushed to `origin` |
-| Spec version | `1.0.0-draft` |
-| Draft tag | `spec-v1.0.0-draft` (P01 snapshot only) |
-| OpenAPI nest spec | v1 draft: 45 operations across discovery, auth, users, roles, members, nest settings, retention, rooms, channels, messages, reactions, attachments, voice |
-| OpenAPI flock spec | v1 draft: 12 operations across discovery, registration, directory, reports, admin |
-| AsyncAPI gateway spec | v1 draft: HELLO, IDENTIFY, READY, HEARTBEAT, VOICE_SIGNAL, DISPATCH, plus 22 event messages |
+| Git repository | `main`, P07 hand-off commit, pushed to `origin` |
+| Spec version | `1.0.0-rc.1` |
+| Release tag | `spec-v1.0.0-rc.1` (immutable; first vendorable snapshot) |
+| Historical tag | `spec-v1.0.0-draft` (P01 fragment only) |
+| OpenAPI nest spec | v1 RC: 45 operations |
+| OpenAPI flock spec | v1 RC: 12 operations |
+| AsyncAPI gateway spec | v1 RC: HELLO, IDENTIFY, READY, HEARTBEAT, VOICE_SIGNAL, DISPATCH, 22 events |
 | JSON Schemas | 93: 6 common, 48 nest, 28 gateway, 11 flock |
 | Fixtures | 193: 99 golden, 94 invalid |
-| Generated types | 143 Go/Rust types in 6 files under `dist/codegen/` |
-| Snapshot | 305 files, `manifest.json` verified by `make snapshot-check` |
-| Validation | `make check`, `make codegen-check`, and `make snapshot-check` green |
-| Release gate | `make release-check` intentionally red until the version is bumped |
-| CI | GitHub Actions: check, contract, and codegen jobs |
-| Current chunk | P06 complete |
-| Next work | release review and downstream snapshot adoption |
+| Generated types | 143 Go/Rust types in 6 files, on demand |
+| Snapshot | 317 content files plus `manifest.json`; manifest SHA-256 `6a09762d8d20739209ea94e11756774616f0623ee31f21b0957972ccbc153a5b` |
+| Validation | `make check`, `make codegen-check`, `make snapshot-check`, `make release-check` green |
+| CI | check, contract, and codegen jobs |
+| Current chunk | P07 complete |
+| Next chunk | P08 stable release — blocked on downstream adoption |
 
 ## Session log
+
+### 2026-12-08 — P07 release candidate
+- Materialized `plans/07-release-candidate.md` and
+  `plans/08-stable-release.md`; added P07/P08 to the PLAN chunk index.
+- Added `docs/errors.md` and linked the REST, gateway, and media surfaces to
+  it; removed the duplicate code tables.
+- Added nine ADRs under `docs/adr/` with an index.
+- Recorded the v1 decisions for key rotation, flock health checks, reports,
+  presence, voice/video, mentions, attachments, reactions, registration, and
+  federation/audit scope.
+- Added `docs/adoption.md` and updated versioning, compatibility, README, and
+  PLAN.
+- Bumped all version sources to `1.0.0-rc.1`, promoted the changelog, and
+  updated the snapshot builder to include `docs/adr/`.
+- Published the immutable `spec-v1.0.0-rc.1` tag with a 317-file snapshot
+  (manifest SHA-256
+  `6a09762d8d20739209ea94e11756774616f0623ee31f21b0957972ccbc153a5b`).
+- Commits: `4ee0ff8` (errors), `d4e9b72` (ADRs), `8397e5b` (decisions and
+  adoption), `12c5091` (RC version bump), and the hand-off commit that carries
+  the RC tag.
+- Pushed `main` and `spec-v1.0.0-rc.1` to `origin`.
+- P08 is blocked on downstream adoption.
 
 ### 2026-12-08 — P06 compatibility harness
 - Materialized `plans/06-compatibility.md` from the master plan.

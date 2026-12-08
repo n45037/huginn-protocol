@@ -1,6 +1,6 @@
 # PLAN.md — Huginn Protocol
 
-Status: P01–P06 complete; P07 release candidate in progress; P08 stable release blocked on downstream adoption
+Status: P01–P07 complete; `1.0.0-rc.1` published; P08 stable release blocked on downstream adoption
 Updated: 2026-12-08
 Repository: `huginn-protocol`
 
@@ -92,7 +92,7 @@ protocol/
 | P04 Media signaling | complete | `plans/04-media.md` |
 | P05 Flock API | complete | `plans/05-flock.md` |
 | P06 Compatibility harness | complete | `plans/06-compatibility.md` |
-| P07 Release candidate | in progress | `plans/07-release-candidate.md` |
+| P07 Release candidate | complete | `plans/07-release-candidate.md` |
 | P08 Stable release | blocked on downstream adoption | `plans/08-stable-release.md` |
 
 Each chunk has 3–5 tasks and must fit in one session. See `AGENTS.md` for the stop rule. P06 ended the master-plan protocol section. P07 and P08 extend it with the release review and the stable release gate; P08 starts only after `huginn-nest`, `huginn-flock`, and `huginn-client` vendor the RC and pass the contract check.
@@ -154,10 +154,11 @@ Create ADRs in `docs/adr/` for:
   the release-check gate, generated Go and Rust wire types with a golden-fixture
   conformance test, deterministic snapshots with SHA-256 manifests, the
   contract runner, and CI jobs for snapshots and codegen.
-- P07 is in progress: the consolidated error catalog, the nine ADRs, the v1
-  decision record, the adoption guide, and the `1.0.0-rc.1` release candidate.
-- The `spec-v1.0.0-draft` tag remains a P01 snapshot. `SPEC_VERSION` is now
-  `1.0.0-rc.1`, and the immutable RC tag is created after the final checks.
+- P07 is complete: `docs/errors.md`, the nine ADRs, the accepted v1 decisions,
+  `docs/adoption.md`, the RC version bump, and the immutable
+  `spec-v1.0.0-rc.1` snapshot.
+- The `spec-v1.0.0-draft` tag remains a P01 snapshot. `SPEC_VERSION` is
+  `1.0.0-rc.1`; the RC snapshot has 317 files and a verified manifest.
 - No downstream snapshot exists yet. Downstream repositories should vendor the
   `1.0.0-rc.1` snapshot, not the P01 tag or an intermediate commit.
 - Stable `1.0.0` is blocked on the P08 adoption gate: all three implementations
