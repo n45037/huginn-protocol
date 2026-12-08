@@ -1,0 +1,64 @@
+# Huginn Protocol
+
+The normative, versioned wire contract for the Huginn network. This repository
+defines the REST API, WebSocket gateway, shared JSON Schemas, fixtures, and
+compatibility rules that every Huginn implementation follows.
+
+If this repository and an implementation disagree, this repository wins.
+
+## Status
+
+Draft `1.0.0-draft`. The contract is usable for implementation work but is not
+frozen until the first non-draft release. v1 is additive-only: fields, opcodes,
+and events are never removed or renamed within v1.
+
+## Repository layout
+
+| Path | Purpose |
+|---|---|
+| `openapi/` | OpenAPI 3.1 documents for the nest and flock REST APIs |
+| `asyncapi/` | AsyncAPI 3.0 document for the gateway |
+| `schemas/` | Shared JSON Schema 2020-12 definitions |
+| `fixtures/` | Golden and invalid examples used by contract tests |
+| `docs/` | Conventions, versioning, compatibility, gateway, and media rules |
+| `plans/` | Chunked implementation plan for this repository |
+| `scripts/` | Validation and fixture tooling |
+
+## Prerequisites
+
+- Node.js 22 or newer (Node 26 is used in CI)
+- npm
+- GNU Make
+
+Install the toolchain once, then run the full check:
+
+```bash
+npm ci
+make check
+```
+
+`make check` runs linting, validates the OpenAPI and AsyncAPI documents, and
+executes every fixture against its schema.
+
+| Command | Purpose |
+|---|---|
+| `make lint` | Parse YAML/JSON, check Markdown links, check license headers |
+| `make validate` | Validate OpenAPI and AsyncAPI documents |
+| `make fixtures` | Run fixture contract tests |
+| `make check` | All of the above |
+| `make release` | Tag `SPEC_VERSION` after a reviewed release |
+
+## Downstream repositories
+
+`huginn-nest`, `huginn-client`, and `huginn-flock` vendor a pinned snapshot of
+this repository in `spec/` and record the spec version in `SPEC_VERSION`.
+Protocol changes start here, then land in nest and flock, then in client.
+
+## Examples and secrets
+
+Every key, token, signature, and hostname in fixtures and documentation is a
+test-only value. Never commit real credentials or private data.
+
+## License
+
+AGPL-3.0-or-later. See `LICENSE`.
