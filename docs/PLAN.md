@@ -154,6 +154,8 @@ Create ADRs in `docs/adr/` for:
   the release-check gate, generated Go and Rust wire types with a golden-fixture
   conformance test, deterministic snapshots with SHA-256 manifests, the
   contract runner, and CI jobs for snapshots and codegen.
+- P07 is in progress: the consolidated error catalog, the nine ADRs, the v1
+  decision record, the adoption guide, and the `1.0.0-rc.1` release candidate.
 - The `spec-v1.0.0-draft` tag remains a P01 snapshot. The P02–P06 working tree is
   untagged and `SPEC_VERSION` is still `1.0.0-draft`; publish a new tag after
   review. `make release-check` currently refuses `1.0.0-draft` because that tag

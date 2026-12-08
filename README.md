@@ -60,6 +60,8 @@ P01 snapshot and does not include P02–P06.
   schema subset, and the fixture conformance test.
 - [Contracts](docs/contracts.md): spec snapshots, manifest hashes, and the
   downstream contract-check flow.
+- [Architecture decisions](docs/adr/README.md): the nine ADRs behind the v1
+  wire model, identity, pagination, gateway, errors, compatibility, and media.
 - [Plan](docs/PLAN.md): repository roadmap and chunk index.
 
 ## Repository layout
