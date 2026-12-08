@@ -21,6 +21,10 @@ A published tag is immutable.
   summaries, auth requests and responses, token pairs, users, and nest info.
 - Golden and invalid fixtures for every schema added so far.
 - `docs/compatibility.md` to track spec and implementation versions.
+- Gateway AsyncAPI 3.1 document with HELLO, IDENTIFY, READY, HEARTBEAT, and
+  DISPATCH, plus `docs/gateway.md` lifecycle, heartbeat, resume, and close-code
+  rules.
+- Gateway schemas and golden/invalid fixtures.
 
 ## [1.0.0-draft] - 2026-12-08
 

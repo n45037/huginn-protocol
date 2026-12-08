@@ -1,0 +1,33 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+title: GatewayDispatch
+description: >-
+  Server event envelope. Event payloads are defined by their event name in
+  later releases; clients ignore events they do not know.
+type: object
+required:
+  - op
+  - seq
+  - d
+properties:
+  op:
+    const: DISPATCH
+  seq:
+    type: integer
+    minimum: 1
+    description: >-
+      Monotonic sequence for this user's event stream. Sequence numbers are
+      never reused.
+  d:
+    type: object
+    required:
+      - event
+      - data
+    properties:
+      event:
+        type: string
+        description: Namespaced event type, for example `message.create`.
+        pattern: '^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$'
+        maxLength: 128
+      data:
+        type: object
+        description: Event payload. Shape depends on `event`.

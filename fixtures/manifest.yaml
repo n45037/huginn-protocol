@@ -63,3 +63,24 @@ fixtures:
       - fixtures/golden/nest/nest-info.json
     invalid:
       - fixtures/invalid/nest/nest-info-negative-count.json
+  - schema: schemas/gateway/hello.yaml
+    golden:
+      - fixtures/golden/gateway/hello.json
+  - schema: schemas/gateway/identify.yaml
+    golden:
+      - fixtures/golden/gateway/identify.json
+    invalid:
+      - fixtures/invalid/gateway/identify-missing-token.json
+  - schema: schemas/gateway/ready.yaml
+    golden:
+      - fixtures/golden/gateway/ready.json
+  - schema: schemas/gateway/heartbeat.yaml
+    golden:
+      - fixtures/golden/gateway/heartbeat.json
+    invalid:
+      - fixtures/invalid/gateway/heartbeat-no-seq.json
+  - schema: schemas/gateway/dispatch.yaml
+    golden:
+      - fixtures/golden/gateway/dispatch.json
+    invalid:
+      - fixtures/invalid/gateway/dispatch-missing-seq.json

@@ -1,0 +1,129 @@
+asyncapi: 3.1.0
+id: urn:huginn:gateway:v1
+info:
+  title: Huginn Gateway
+  version: 1.0.0-draft
+  description: |
+    WebSocket gateway contract for a Huginn nest.
+
+    This document describes the gateway's perspective: the gateway sends
+    HELLO, READY, HEARTBEAT, and DISPATCH, and receives IDENTIFY and
+    HEARTBEAT. Messages are JSON text frames. Authentication happens in
+    IDENTIFY, never in the WebSocket URL. Lifecycle, heartbeat, resume, and
+    close-code rules live in `docs/gateway.md`.
+
+    All IDs, tokens, and hostnames in examples are test-only values.
+  license:
+    name: AGPL-3.0-or-later
+    url: https://www.gnu.org/licenses/agpl-3.0.txt
+defaultContentType: application/json
+servers:
+  gateway:
+    host: '{nest_host}'
+    pathname: /gateway/v1
+    protocol: wss
+    description: >-
+      Gateway endpoint advertised by the nest discovery document. The token is
+      sent in IDENTIFY, not in the URL or handshake headers.
+    variables:
+      nest_host:
+        default: nest.example.test
+        description: Nest hostname without a scheme, path, or trailing slash.
+channels:
+  gateway:
+    address: /gateway/v1
+    title: Gateway
+    description: >-
+      One authenticated gateway connection per device. The connection starts
+      with HELLO, then IDENTIFY, then READY.
+    messages:
+      hello:
+        $ref: '#/components/messages/hello'
+      identify:
+        $ref: '#/components/messages/identify'
+      ready:
+        $ref: '#/components/messages/ready'
+      heartbeat:
+        $ref: '#/components/messages/heartbeat'
+      dispatch:
+        $ref: '#/components/messages/dispatch'
+operations:
+  sendHello:
+    action: send
+    channel:
+      $ref: '#/channels/gateway'
+    summary: Gateway sends HELLO immediately after the WebSocket opens.
+    messages:
+      - $ref: '#/channels/gateway/messages/hello'
+  receiveIdentify:
+    action: receive
+    channel:
+      $ref: '#/channels/gateway'
+    summary: Client authenticates and selects a gateway version.
+    messages:
+      - $ref: '#/channels/gateway/messages/identify'
+  sendReady:
+    action: send
+    channel:
+      $ref: '#/channels/gateway'
+    summary: Gateway accepts IDENTIFY and returns the session.
+    messages:
+      - $ref: '#/channels/gateway/messages/ready'
+  sendHeartbeat:
+    action: send
+    channel:
+      $ref: '#/channels/gateway'
+    summary: Gateway sends a liveness heartbeat with the latest sequence.
+    messages:
+      - $ref: '#/channels/gateway/messages/heartbeat'
+  receiveHeartbeat:
+    action: receive
+    channel:
+      $ref: '#/channels/gateway'
+    summary: Client acknowledges the latest processed sequence.
+    messages:
+      - $ref: '#/channels/gateway/messages/heartbeat'
+  sendDispatch:
+    action: send
+    channel:
+      $ref: '#/channels/gateway'
+    summary: Gateway dispatches a sequenced event.
+    messages:
+      - $ref: '#/channels/gateway/messages/dispatch'
+components:
+  messages:
+    hello:
+      name: HELLO
+      title: HELLO
+      summary: Advertises version, heartbeat policy, limits, and resume window.
+      contentType: application/json
+      payload:
+        $ref: '../schemas/gateway/hello.yaml'
+    identify:
+      name: IDENTIFY
+      title: IDENTIFY
+      summary: Authenticates the connection and selects a gateway version.
+      contentType: application/json
+      payload:
+        $ref: '../schemas/gateway/identify.yaml'
+    ready:
+      name: READY
+      title: READY
+      summary: Returns the authenticated user and resume state.
+      contentType: application/json
+      payload:
+        $ref: '../schemas/gateway/ready.yaml'
+    heartbeat:
+      name: HEARTBEAT
+      title: HEARTBEAT
+      summary: Bidirectional liveness and sequence acknowledgement.
+      contentType: application/json
+      payload:
+        $ref: '../schemas/gateway/heartbeat.yaml'
+    dispatch:
+      name: DISPATCH
+      title: DISPATCH
+      summary: Sequenced event envelope.
+      contentType: application/json
+      payload:
+        $ref: '../schemas/gateway/dispatch.yaml'

@@ -17,7 +17,7 @@ and events are never removed or renamed within v1.
 | Path | Purpose |
 |---|---|
 | `openapi/` | OpenAPI 3.1 documents for the nest and flock REST APIs |
-| `asyncapi/` | AsyncAPI 3.0 document for the gateway |
+| `asyncapi/` | AsyncAPI 3.1 document for the gateway |
 | `schemas/` | Shared JSON Schema 2020-12 definitions |
 | `fixtures/` | Golden and invalid examples used by contract tests |
 | `docs/` | Conventions, versioning, compatibility, gateway, and media rules |
