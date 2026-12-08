@@ -47,11 +47,11 @@ Read first: `AGENTS.md`, `docs/PLAN.md`, `docs/PROGRESS.md`, `docs/gateway.md`,
   `voice-media-policy` schemas; add the voice operations and tag to
   `openapi/nest.v1.yaml`; add permission bits 12 and 13 and endpoint rules; add
   golden and invalid fixtures.
-- [ ] **Task 3 — Gateway `VOICE_SIGNAL` operation.** Add
+- [x] **Task 3 — Gateway `VOICE_SIGNAL` operation.** Add
   `schemas/gateway/voice-signal.yaml` for offer, answer, ICE, and error
   payloads, golden and invalid fixtures, the AsyncAPI channel message plus send
   and receive operations, and update the voice section in `docs/events.md`.
-- [ ] **Task 4 — Feature flags, errors, and cross-links.** Document
+- [x] **Task 4 — Feature flags, errors, and cross-links.** Document
   `features.media`, `features.voice`, and `features.video`; add
   `voice_unavailable` to the error table; update the well-known and nest-info
   fixtures; update `docs/conventions.md`, `docs/permissions.md`, `README.md`,

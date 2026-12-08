@@ -140,7 +140,7 @@ the client must check their timestamps or flags rather than assuming freshness.
 | `role.update` | `Role` | all members | A role was changed |
 | `role.delete` | `{role_id}` | all members | A role was deleted |
 | `presence.update` | `{user_id, status}` | all members | A member's presence changed |
-| `voice.state` | `{channel_id, user_id, self_mute, self_deaf, server_mute, server_deaf}` | channel viewers | A member joined, left, or changed voice state |
+| `voice.state` | `VoiceState` | channel viewers | A member joined, left, or changed voice state |
 | `voice.speaking` | `{channel_id, user_id, speaking}` | channel viewers | A member started or stopped speaking |
 
 The data column names the payload shape. Exact limits and patterns are in the
@@ -325,10 +325,13 @@ are emitted.
 
 ## 12. Voice events
 
-P03 defines only the voice-state and speaking dispatches. Media signaling, SDP,
-ICE candidates, and the client-to-server voice operation are defined in P04.
+P04 defines media signaling in [`media.md`](media.md). This section defines the
+two voice dispatches. Voice state changes are REST operations on
+`/api/v1/channels/{channel_id}/voice`; the server fans out `voice.state`. SDP
+and ICE travel in `VOICE_SIGNAL`, which is not a dispatch and does not consume a
+sequence number.
 
-`voice.state` carries:
+`voice.state` carries the shared `VoiceState` object:
 
 ```json
 {
@@ -337,7 +340,10 @@ ICE candidates, and the client-to-server voice operation are defined in P04.
   "self_mute": false,
   "self_deaf": false,
   "server_mute": false,
-  "server_deaf": false
+  "server_deaf": false,
+  "voice_session_id": "test-only-voice-session-0001",
+  "self_video": false,
+  "self_stream": false
 }
 ```
 
@@ -345,12 +351,23 @@ ICE candidates, and the client-to-server voice operation are defined in P04.
   voice. A null state removes the member from the voice roster.
 - `self_mute` and `self_deaf` are the member's own settings. `server_mute` and
   `server_deaf` are moderator-imposed.
+- `voice_session_id` is optional and identifies the session. It is not a
+  credential. It is omitted when the member is not in voice.
+- `self_video` and `self_stream` are optional and default to false. They are
+  true only when the member is publishing a camera or screen track and holds
+  `STREAM`.
+- The fields not listed as optional are required in every event. A client that
+  receives a null `channel_id` discards the session and its PeerConnection.
 - `voice.speaking` is a transition event: `speaking` true when the member starts
   speaking, false when they stop. It is advisory and rate-limited.
-- Voice events are channel-scoped and require `VIEW_CHANNEL`. P04 defines any
-  additional `CONNECT` or `SPEAK` checks for joining and publishing.
+- Voice events are channel-scoped and require `VIEW_CHANNEL`. Joining requires
+  `CONNECT`; publishing audio requires `SPEAK`; publishing video or screen
+  shares requires `STREAM`.
 - After `READY`, the gateway SHOULD send `voice.state` for each current voice
   participant that the user can see.
+- Voice sessions end when the gateway connection closes, the member loses
+  access, or the member leaves. There is no voice resume; reconnect and join
+  again.
 
 ## 13. Unknown events and future growth
 

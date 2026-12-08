@@ -8,11 +8,12 @@ If this repository and an implementation disagree, this repository wins.
 
 ## Status
 
-Draft `1.0.0-draft` (P01 foundation, P02 auth and nest API, and P03 gateway
-events). The contract is usable for implementation work but is not frozen until
-the first non-draft release. v1 is additive-only: fields, opcodes, and events
-are never removed or renamed within v1. The `spec-v1.0.0-draft` tag is a P01
-snapshot and does not include P02 or P03.
+Draft `1.0.0-draft` (P01 foundation, P02 auth and nest API, P03 gateway
+events, and P04 media signaling). The contract is usable for implementation
+work but is not frozen until the first non-draft release. v1 is additive-only:
+fields, opcodes, and events are never removed or renamed within v1. The
+`spec-v1.0.0-draft` tag is a P01 snapshot and does not include P02, P03, or
+P04.
 
 ## Contract surface
 
@@ -25,6 +26,8 @@ snapshot and does not include P02 or P03.
 - The gateway lifecycle, dispatch envelope, and 22 concrete event types for
   messages, reactions, typing, retention, rooms, channels, members, roles,
   presence, and voice state.
+- Voice sessions: join, roster, self-state, leave, moderator mute/deafen, ICE
+  servers, Opus media policy, and `VOICE_SIGNAL` SDP/ICE signaling.
 
 ## Documentation
 
@@ -34,6 +37,8 @@ snapshot and does not include P02 or P03.
   close codes.
 - [Gateway events](docs/events.md): dispatch event catalog, sequencing,
   authorization, and per-event payload semantics.
+- [Media](docs/media.md): voice sessions, `VOICE_SIGNAL`, SDP/ICE/DTLS
+  profile, codec policy, permissions, and failure handling.
 - [Permissions](docs/permissions.md): role bitfield, resolution order, and
   endpoint requirements.
 - [Messages](docs/messages.md): pagination, idempotent sends, edits, embeds,

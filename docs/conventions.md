@@ -166,6 +166,7 @@ Known codes and their HTTP status:
 | `rate_limited` | 429 | Rate limit exceeded; see `retry_after` |
 | `internal` | 500 | Unexpected server failure |
 | `unavailable` | 503 | Temporary unavailability |
+| `voice_unavailable` | 503 | Voice is disabled, at capacity, or the SFU is unavailable |
 
 The table is not exhaustive. v1 adds codes; it never removes or renames one.
 Clients MUST handle unknown codes through their HTTP status and a generic
@@ -330,6 +331,10 @@ v1 evolves additively.
 - `GET /.well-known/huginn` advertises `spec_version`, supported REST API
   versions, supported gateway versions, and feature flags. It is public and
   unauthenticated.
+- Feature flags are booleans. `media` gates the media subsystem, `voice` gates
+  voice sessions and `VOICE_SIGNAL`, and `video` gates video and screen tracks.
+  An absent `voice` or `video` flag inherits `media`; an explicit false value
+  disables the surface. See [`media.md`](media.md).
 - A client chooses the highest REST and gateway versions it supports that the
   nest advertises.
 - The gateway negotiates in `HELLO` and `IDENTIFY`: the server advertises a

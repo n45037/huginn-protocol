@@ -269,6 +269,20 @@ fixtures:
       - fixtures/golden/gateway/dispatch.json
     invalid:
       - fixtures/invalid/gateway/dispatch-missing-seq.json
+  - schema: schemas/gateway/voice-signal.yaml
+    golden:
+      - fixtures/golden/gateway/voice-signal-offer.json
+      - fixtures/golden/gateway/voice-signal-answer.json
+      - fixtures/golden/gateway/voice-signal-ice.json
+      - fixtures/golden/gateway/voice-signal-ice-end.json
+      - fixtures/golden/gateway/voice-signal-error.json
+    invalid:
+      - fixtures/invalid/gateway/voice-signal-offer-missing-sdp.json
+      - fixtures/invalid/gateway/voice-signal-ice-missing-candidate.json
+      - fixtures/invalid/gateway/voice-signal-error-missing-code.json
+      - fixtures/invalid/gateway/voice-signal-unknown-type.json
+      - fixtures/invalid/gateway/voice-signal-bad-session.json
+      - fixtures/invalid/gateway/voice-signal-answer-missing-negotiation.json
   - schema: schemas/gateway/events/message-create.yaml
     golden:
       - fixtures/golden/gateway/message-create.json
