@@ -80,6 +80,33 @@ fixtures:
       - fixtures/golden/flock/listing-list-response.json
     invalid:
       - fixtures/invalid/flock/listing-list-response-missing-page.json
+  - schema: schemas/flock/report-create-request.yaml
+    golden:
+      - fixtures/golden/flock/report-create-request.json
+    invalid:
+      - fixtures/invalid/flock/report-create-request-empty-reason.json
+      - fixtures/invalid/flock/report-create-request-bad-reason.json
+  - schema: schemas/flock/report.yaml
+    golden:
+      - fixtures/golden/flock/report.json
+    invalid:
+      - fixtures/invalid/flock/report-bad-id.json
+      - fixtures/invalid/flock/report-bad-status.json
+  - schema: schemas/flock/report-list-response.yaml
+    golden:
+      - fixtures/golden/flock/report-list-response.json
+    invalid:
+      - fixtures/invalid/flock/report-list-response-missing-page.json
+  - schema: schemas/flock/report-update-request.yaml
+    golden:
+      - fixtures/golden/flock/report-update-request.json
+    invalid:
+      - fixtures/invalid/flock/report-update-request-bad-status.json
+  - schema: schemas/flock/admin-listing-update-request.yaml
+    golden:
+      - fixtures/golden/flock/admin-listing-update-request.json
+    invalid:
+      - fixtures/invalid/flock/admin-listing-update-request-missing-listed.json
   - schema: schemas/nest/auth-challenge-request.yaml
     golden:
       - fixtures/golden/nest/auth-challenge-request.json

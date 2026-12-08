@@ -37,7 +37,7 @@ The ULID is 26 uppercase Crockford base32 characters, excluding `I`, `L`, `O`,
 and `U`. The complete ID matches:
 
 ```text
-^(usr|msg|chn|rm|nst|inv|att|role)_[0-9A-HJKMNP-TV-Z]{26}$
+^(usr|msg|chn|rm|nst|inv|att|role|rpt)_[0-9A-HJKMNP-TV-Z]{26}$
 ```
 
 | Prefix | Entity | Example (test-only) |
@@ -50,6 +50,7 @@ and `U`. The complete ID matches:
 | `inv` | Invite | `inv_01ARZ3NDEKTSV4RRFFQ69G5FAV` |
 | `att` | Attachment | `att_01ARZ3NDEKTSV4RRFFQ69G5FAV` |
 | `role` | Role | `role_01ARZ3NDEKTSV4RRFFQ69G5FAV` |
+| `rpt` | Report (flock) | `rpt_01ARZ3NDEKTSV4RRFFQ69G5FAV` |
 
 Rules:
 
@@ -163,6 +164,7 @@ Known codes and their HTTP status:
 | `nonce_conflict` | 409 | Idempotency nonce reused with different content |
 | `payload_too_large` | 413 | Body exceeds the limit |
 | `unsupported_media_type` | 415 | Content type is not accepted |
+| `verification_failed` | 422 | Flock could not verify a nest well-known document |
 | `rate_limited` | 429 | Rate limit exceeded; see `retry_after` |
 | `internal` | 500 | Unexpected server failure |
 | `unavailable` | 503 | Temporary unavailability |
@@ -331,6 +333,9 @@ v1 evolves additively.
 - `GET /.well-known/huginn` advertises `spec_version`, supported REST API
   versions, supported gateway versions, and feature flags. It is public and
   unauthenticated.
+- `GET /.well-known/huginn-flock.json` advertises the flock spec version,
+  supported flock REST versions, and features. Flock clients apply the same
+  highest-common-version rule and MAY configure multiple independent flocks.
 - Feature flags are booleans. `media` gates the media subsystem, `voice` gates
   voice sessions and `VOICE_SIGNAL`, and `video` gates video and screen tracks.
   An absent `voice` or `video` flag inherits `media`; an explicit false value
@@ -371,6 +376,8 @@ v1 evolves additively.
 - Fixtures and examples MUST NOT contain real credentials or private data.
 - SSRF and upload constraints for media are defined in `docs/media.md` once
   that document exists and are mandatory for implementations.
+- Flock verification of nest well-known documents MUST enforce the SSRF,
+  redirect, size, timeout, and matching rules in [`flock.md`](flock.md).
 
 ## 13. Change control
 

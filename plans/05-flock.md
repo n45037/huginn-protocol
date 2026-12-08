@@ -69,7 +69,7 @@ Read first: `AGENTS.md`, `docs/PLAN.md`, `docs/PROGRESS.md`,
   `GET /api/v1/nests` with text, tag, feature, API-version, sort, limit, and
   cursor filters, and `GET /api/v1/nests/{nest_id}`, with fixtures and
   visibility rules.
-- [ ] **Task 4 — Reports and admin moderation.** Add the report create request,
+- [x] **Task 4 — Reports and admin moderation.** Add the report create request,
   report, report list, report update, and admin listing update schemas, the
   report and admin operations, the `verification_failed` error, the `rpt_` ID
   prefix, and fixtures. Document moderation and privacy rules.
