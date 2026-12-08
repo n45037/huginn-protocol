@@ -36,6 +36,10 @@ tags:
     description: Role definitions and hierarchy.
   - name: Members
     description: Nest membership and per-nest nicknames.
+  - name: Rooms
+    description: Room grouping and ordering.
+  - name: Channels
+    description: Text, voice, and video channels.
 paths:
   /.well-known/huginn:
     get:
@@ -731,6 +735,349 @@ paths:
           $ref: '#/components/responses/TooManyRequests'
         '500':
           $ref: '#/components/responses/InternalError'
+  /api/v1/nest/rooms:
+    get:
+      tags:
+        - Rooms
+      operationId: listRooms
+      summary: List rooms
+      description: Returns rooms ordered by ascending position.
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: A page of rooms.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+            Huginn-Spec-Version:
+              $ref: '#/components/headers/SpecVersion'
+          content:
+            application/json:
+              schema:
+                $ref: '../schemas/nest/room-list-response.yaml'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    post:
+      tags:
+        - Rooms
+      operationId: createRoom
+      summary: Create a room
+      description: Requires `MANAGE_CHANNELS` or `ADMINISTRATOR`.
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '../schemas/nest/room-create-request.yaml'
+      responses:
+        '201':
+          description: Room created.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+            Huginn-Spec-Version:
+              $ref: '#/components/headers/SpecVersion'
+          content:
+            application/json:
+              schema:
+                $ref: '../schemas/nest/room.yaml'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/v1/nest/rooms/{room_id}:
+    patch:
+      tags:
+        - Rooms
+      operationId: updateRoom
+      summary: Update a room
+      description: Requires `MANAGE_CHANNELS` or `ADMINISTRATOR`.
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/RoomId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '../schemas/nest/room-update-request.yaml'
+      responses:
+        '200':
+          description: Updated room.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+            Huginn-Spec-Version:
+              $ref: '#/components/headers/SpecVersion'
+          content:
+            application/json:
+              schema:
+                $ref: '../schemas/nest/room.yaml'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    delete:
+      tags:
+        - Rooms
+      operationId: deleteRoom
+      summary: Delete a room
+      description: |
+        Requires `MANAGE_CHANNELS` or `ADMINISTRATOR`. A room that still
+        contains channels returns `409 conflict`; delete or move the channels
+        first. Deleting a room does not delete users or roles.
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/RoomId'
+      responses:
+        '204':
+          description: Room deleted or already absent.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+            Huginn-Spec-Version:
+              $ref: '#/components/headers/SpecVersion'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/v1/nest/channels:
+    get:
+      tags:
+        - Channels
+      operationId: listChannels
+      summary: List visible channels
+      description: |
+        Returns channels the authenticated member can view, ordered by room and
+        position. Hidden channels are omitted. The optional `room_id` filter
+        narrows the list to one room.
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/RoomIdQuery'
+      responses:
+        '200':
+          description: A page of channels.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+            Huginn-Spec-Version:
+              $ref: '#/components/headers/SpecVersion'
+          content:
+            application/json:
+              schema:
+                $ref: '../schemas/nest/channel-list-response.yaml'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    post:
+      tags:
+        - Channels
+      operationId: createChannel
+      summary: Create a channel
+      description: |
+        Requires `MANAGE_CHANNELS` or `ADMINISTRATOR`. The owning room must
+        exist and be visible to the caller.
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '../schemas/nest/channel-create-request.yaml'
+      responses:
+        '201':
+          description: Channel created.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+            Huginn-Spec-Version:
+              $ref: '#/components/headers/SpecVersion'
+          content:
+            application/json:
+              schema:
+                $ref: '../schemas/nest/channel.yaml'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/v1/nest/channels/{channel_id}:
+    get:
+      tags:
+        - Channels
+      operationId: getChannel
+      summary: Fetch one channel
+      description: Requires `VIEW_CHANNEL`; a hidden channel returns `404`.
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/ChannelId'
+      responses:
+        '200':
+          description: The channel.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+            Huginn-Spec-Version:
+              $ref: '#/components/headers/SpecVersion'
+          content:
+            application/json:
+              schema:
+                $ref: '../schemas/nest/channel.yaml'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    patch:
+      tags:
+        - Channels
+      operationId: updateChannel
+      summary: Update a channel
+      description: |
+        Requires `MANAGE_CHANNELS` or `ADMINISTRATOR`. The owning room and the
+        channel type cannot be changed in v1.
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/ChannelId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '../schemas/nest/channel-update-request.yaml'
+      responses:
+        '200':
+          description: Updated channel.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+            Huginn-Spec-Version:
+              $ref: '#/components/headers/SpecVersion'
+          content:
+            application/json:
+              schema:
+                $ref: '../schemas/nest/channel.yaml'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    delete:
+      tags:
+        - Channels
+      operationId: deleteChannel
+      summary: Delete a channel
+      description: |
+        Requires `MANAGE_CHANNELS` or `ADMINISTRATOR`. Deletes the channel and
+        its messages, and queues attachment files for deferred removal.
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/ChannelId'
+      responses:
+        '204':
+          description: Channel deleted or already absent.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+            Huginn-Spec-Version:
+              $ref: '#/components/headers/SpecVersion'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
   /api/v1/nest/retention:
     get:
       tags:
@@ -828,6 +1175,30 @@ components:
       schema:
         type: string
         pattern: '^role_[0-9A-HJKMNP-TV-Z]{26}$'
+    RoomId:
+      name: room_id
+      in: path
+      required: true
+      description: Room ID with the rm_ prefix.
+      schema:
+        type: string
+        pattern: '^rm_[0-9A-HJKMNP-TV-Z]{26}$'
+    ChannelId:
+      name: channel_id
+      in: path
+      required: true
+      description: Channel ID with the chn_ prefix.
+      schema:
+        type: string
+        pattern: '^chn_[0-9A-HJKMNP-TV-Z]{26}$'
+    RoomIdQuery:
+      name: room_id
+      in: query
+      required: false
+      description: Restrict the list to one room.
+      schema:
+        type: string
+        pattern: '^rm_[0-9A-HJKMNP-TV-Z]{26}$'
     Limit:
       name: limit
       in: query

@@ -127,6 +127,35 @@ fixtures:
   - schema: schemas/nest/retention-update-request.yaml
     golden:
       - fixtures/golden/nest/retention-update-request.json
+  - schema: schemas/nest/room.yaml
+    golden:
+      - fixtures/golden/nest/room.json
+    invalid:
+      - fixtures/invalid/nest/room-empty-name.json
+  - schema: schemas/nest/room-create-request.yaml
+    golden:
+      - fixtures/golden/nest/room-create-request.json
+  - schema: schemas/nest/room-update-request.yaml
+    golden:
+      - fixtures/golden/nest/room-update-request.json
+  - schema: schemas/nest/room-list-response.yaml
+    golden:
+      - fixtures/golden/nest/room-list-response.json
+  - schema: schemas/nest/channel.yaml
+    golden:
+      - fixtures/golden/nest/channel.json
+    invalid:
+      - fixtures/invalid/nest/channel-bad-room-prefix.json
+      - fixtures/invalid/nest/channel-negative-slowmode.json
+  - schema: schemas/nest/channel-create-request.yaml
+    golden:
+      - fixtures/golden/nest/channel-create-request.json
+  - schema: schemas/nest/channel-update-request.yaml
+    golden:
+      - fixtures/golden/nest/channel-update-request.json
+  - schema: schemas/nest/channel-list-response.yaml
+    golden:
+      - fixtures/golden/nest/channel-list-response.json
   - schema: schemas/gateway/hello.yaml
     golden:
       - fixtures/golden/gateway/hello.json
