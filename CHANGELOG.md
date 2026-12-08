@@ -30,6 +30,18 @@ A published tag is immutable.
 - Golden and negative fixtures for every new schema, including registration,
   role, member, room, channel, message, embed, attachment, reaction, and
   retention shapes.
+- `docs/events.md` and 22 concrete gateway dispatch schemas for
+  `message.create`, `message.update`, `message.delete`, `reaction.add`,
+  `reaction.remove`, `typing.start`, `messages.pruned`, `room.*`, `channel.*`,
+  `member.*`, `role.*`, `presence.update`, `voice.state`, and
+  `voice.speaking`, each with a complete-dispatch golden fixture and at least
+  one negative fixture.
+- `READY.d.session_id`, an opaque diagnostic session identifier.
+- AsyncAPI event messages and `sendDispatch` operation entries for every known
+  dispatch type, plus the event catalog and schema map.
+- Gateway documentation for event sequencing, authorization, fan-out,
+  self-events, ephemeral events, retention pruning, presence, and voice-state
+  scope.
 
 ### Changed
 
@@ -43,8 +55,14 @@ A published tag is immutable.
 
 - P02 is additive to the v1 REST surface. `SPEC_VERSION` stays
   `1.0.0-draft`.
+- P03 is additive to the v1 gateway surface. It does not add the
+  `RESUME`, `RESUMED`, `HEARTBEAT_ACK`, or `INVALID_SESSION` opcodes; the P01
+  lifecycle remains canonical. Unknown event types remain ignorable.
+- The retention-prune wire event is `messages.pruned`. Uppercase planning labels
+  such as `MESSAGES_PRUNED` are not wire values.
 - The `spec-v1.0.0-draft` tag remains an immutable P01 snapshot. It does not
-  include P02. A new tag is published after review when the draft is released.
+  include P02 or P03. A new tag is published after review when the draft is
+  released.
 
 ## [1.0.0-draft] - 2026-12-08
 

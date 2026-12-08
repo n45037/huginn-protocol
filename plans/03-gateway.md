@@ -1,6 +1,6 @@
 # P03 — Gateway
 
-Status: not started
+Status: complete
 Goal: complete the v1 gateway event contract with concrete, fixture-backed dispatch schemas for message, reaction, typing, retention, room, channel, member, role, presence, and voice state, so nest and client can implement the same sequenced stream.
 Prerequisites: P02 complete. `make check` green.
 Read first: `AGENTS.md`, `docs/PLAN.md`, `docs/PROGRESS.md`, `docs/gateway.md`, `docs/conventions.md`, `docs/messages.md`, `docs/retention.md`, this file.
@@ -19,7 +19,7 @@ Read first: `AGENTS.md`, `docs/PLAN.md`, `docs/PROGRESS.md`, `docs/gateway.md`, 
 - [x] **Task 2 — Message, reaction, typing, and retention events.** Add complete-dispatch schemas and golden/invalid fixtures for `message.create`, `message.update`, `message.delete`, `reaction.add`, `reaction.remove`, `typing.start`, and `messages.pruned`. Document fan-out, self-events, the `messages.pruned` boundary, and stale typing.
 - [x] **Task 3 — Structure, member, presence, and voice events.** Add complete-dispatch schemas and golden/invalid fixtures for `room.*`, `channel.*`, `member.*`, `role.*`, `presence.update`, `voice.state`, and `voice.speaking`. Document audience, authorization, and leave semantics.
 - [x] **Task 4 — AsyncAPI and documentation.** Add the known event messages and operations to `asyncapi/gateway.v1.yaml`, update `docs/gateway.md`, `docs/messages.md`, and `docs/retention.md` to point at the catalog, and include realistic test-only examples.
-- [ ] **Task 5 — Coverage, compatibility, and hand-off.** Cover every new schema in `fixtures/manifest.yaml`, add negative fixtures for malformed event names and payloads, update `CHANGELOG.md`, `docs/compatibility.md`, `docs/PLAN.md`, and `README.md` where the surface changed, run `make check`, and update `docs/PROGRESS.md`.
+- [x] **Task 5 — Coverage, compatibility, and hand-off.** Cover every new schema in `fixtures/manifest.yaml`, add negative fixtures for malformed event names and payloads, update `CHANGELOG.md`, `docs/compatibility.md`, `docs/PLAN.md`, and `README.md` where the surface changed, run `make check`, and update `docs/PROGRESS.md`.
 
 ## Acceptance criteria
 

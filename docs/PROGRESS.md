@@ -4,50 +4,62 @@ Updated: 2026-12-08 by OpenCode
 
 ## Hand-off
 
-- **Last session:** 2026-12-08 — completed P02 (auth and nest API): explicit
-  registration, user profiles, permissions, roles, members, nest settings,
-  retention, rooms, channels, messages, embeds, reactions, attachments, and
-  fixtures/docs for all of them.
-- **Current chunk:** P02 — complete. **Next chunk:** P03 — Gateway. The chunk
-  file `plans/03-gateway.md` is **not materialized**. Materialize it from
+- **Last session:** 2026-12-08 — completed P03 (gateway) end to end.
+- **Current chunk:** P03 — complete. **Next chunk:** P04 — Media signaling. The
+  chunk file `plans/04-media.md` is **not materialized**. Materialize it from
   `/Users/killer-whale/.opencode/plan/huginn-master-plan.md` or the chunk index
-  before writing gateway schemas.
-- **Validation:** `make check` is green from a clean install. It runs:
-  - `make lint`: parses 55 YAML and 90 JSON files, checks relative Markdown
+  before writing media schemas.
+- **Validation:** `make check` is green. It runs:
+  - `make lint`: parses 77 YAML and 134 JSON files, checks relative Markdown
     links, verifies 4 AGPL source headers, and checks that `SPEC_VERSION`
     matches both specs and the well-known fixture.
   - `make validate`: Redocly OpenAPI lint and AsyncAPI parser validation.
-  - `make fixtures`: 50 golden and 38 invalid fixtures across 50 schemas, with
+  - `make fixtures`: 72 golden and 60 invalid fixtures across 72 schemas, with
     coverage enforcement.
 - **What works:**
-  - P01 remains intact: conventions, discovery, auth, nest info, gateway
-    lifecycle, 5 gateway schemas, validation tooling, CI, and the
-    `spec-v1.0.0-draft` tag.
-  - `openapi/nest.v1.yaml` now has 40 operations across discovery, auth,
-    registration, nest metadata/settings, users, roles, members, retention,
-    rooms, channels, messages, reactions, and attachments.
-  - `POST /api/v1/auth/register` creates an account once with a challenge
-    signature, profile, optional display name, and optional invite.
-  - User profile read/update, role CRUD, member list/detail/nickname update,
-    owner-only nest update, and owner-only retention status/update.
-  - Room and channel list/create/read/update/delete. Room deletion requires an
-    empty room; channel deletion removes messages and queues files.
-  - Message list/create/read/edit/delete with `before`/`after`/`around` cursors,
-    required `nonce` idempotency, mention parsing, GIF embeds, attachment
-    attachment, and reaction add/remove.
-  - Attachment upload (`multipart/form-data`) and authenticated download.
-  - `docs/permissions.md`, `docs/messages.md`, and `docs/retention.md` define
-    the behavior schemas cannot express.
-  - Discovery and nest info expose optional `limits` (`message_length`,
-    `attachment_mb`).
-  - New error codes: `registration_closed`, `invalid_invite`,
-    `not_registered`, `already_registered`, `username_taken`.
-  - Chunk file `plans/02-auth-nest.md` is materialized and all task boxes are
-    checked after the final commit.
+  - P01 and P02 remain intact: conventions, discovery, auth, nest info, gateway
+    lifecycle, REST auth/users/roles/members/settings/retention/rooms/channels/
+    messages/embeds/reactions/attachments, and their fixtures.
+  - P03 adds `READY.d.session_id`, a required opaque diagnostic identifier. It
+    is not a credential and is not used for resume.
+  - P03 adds 22 complete-dispatch event schemas under
+    `schemas/gateway/events/`: `message.create`, `message.update`,
+    `message.delete`, `reaction.add`, `reaction.remove`, `typing.start`,
+    `messages.pruned`, `room.create`, `room.update`, `room.delete`,
+    `channel.create`, `channel.update`, `channel.delete`, `member.add`,
+    `member.update`, `member.remove`, `role.create`, `role.update`,
+    `role.delete`, `presence.update`, `voice.state`, and `voice.speaking`.
+  - Each event schema validates the complete `DISPATCH` message by combining the
+    generic envelope with an event-name `const` and a typed `d.data`. Every
+    event has a golden fixture and a negative fixture.
+  - `docs/events.md` is the canonical event catalog: naming, sequencing,
+    delivery, authorization, self-events, ephemeral events, the catalog table,
+    the schema map, and per-event semantics.
+  - `asyncapi/gateway.v1.yaml` now has a message for every known event, an
+    `x-event-type` extension, and all events listed under the `sendDispatch`
+    operation.
+  - `docs/messages.md`, `docs/retention.md`, `docs/gateway.md`, `README.md`,
+    `docs/compatibility.md`, `docs/PLAN.md`, and `CHANGELOG.md` describe the
+    P03 surface.
+  - Chunk file `plans/03-gateway.md` is materialized and all task boxes are
+    checked.
+  - Commits: `6bb9ef7` (lifecycle/catalog foundation), `ba14a48` (message,
+    reaction, typing, prune events), `a3a4e10` (structure/member/presence/voice
+    events), `1b006ee` (AsyncAPI/docs), and the hand-off commit.
 - **What is missing or inconsistent:**
-  - P03 is not started. Concrete gateway event schemas (`message.*`,
-    `channel.*`, `member.*`, presence, typing, voice, `MESSAGES_PRUNED`) do not
-    exist yet. `DISPATCH.data` is still an open object.
+  - P04 is not started. Media signaling, the client voice-signal operation,
+    SDP/ICE payloads, codec policy, and speaking/voice-state integration are
+    still undefined. P03 defines only the `voice.state` and `voice.speaking`
+    dispatches.
+  - There is no `nest.update` gateway event. The owner-only
+    `PATCH /api/v1/nest` changes nest metadata but clients learn about it only
+    through REST. Add an additive event later if the client needs live updates.
+  - `READY` does not include initial room/channel/role/member/presence/voice
+    snapshots. Clients fetch REST state after `READY`; the gateway sends
+    post-`READY` `presence.update` and `voice.state` events as initial state.
+    Decide whether a future additive READY snapshot is worth the duplication.
+  - `voice.state` has no `voice_session_id`, device, or media fields. P04 may
+    add them additively.
   - `openapi/flock.v1.yaml` and all flock schemas are missing (P05).
   - `docs/media.md`, `docs/errors.md`, `docs/versioning.md`, and the ADRs in
     `docs/adr/` are still not written. Their behavior is partly covered by
@@ -55,66 +67,79 @@ Updated: 2026-12-08 by OpenCode
   - Codegen and the downstream compatibility harness are P06. Downstream
     repositories still have no vendored snapshot.
   - The `spec-v1.0.0-draft` tag points at the P01 snapshot and does **not**
-    include P02. The current P02 working tree is untagged.
-  - `SPEC_VERSION` remains `1.0.0-draft`; no new tag was published for P02.
+    include P02 or P03. The current working tree is untagged.
+  - `SPEC_VERSION` remains `1.0.0-draft`; no new tag was published.
 - **Traps:**
   - v1 is additive-only. Never remove or rename a field, endpoint, opcode,
     event, close code, or error code. Breaking changes require v2.
   - `spec-v1.0.0-draft` is immutable. Do not move, delete, or re-tag it. A new
-    tag must be published for the P02 working tree or any later release.
+    tag must be published for the P03 working tree or any later release.
   - Because the published tag is P01-only, downstream repositories must vendor
-    the P02 commit, not the tag, until a new tag is published. Do not point them
+    the P03 commit, not the tag, until a new tag is published. Do not point them
     at the old tag.
   - `SPEC_VERSION` must match `info.version` in `openapi/nest.v1.yaml`,
-    `asyncapi/gateway.v1.yaml`, and `spec_version` in
+    `info.version` in `asyncapi/gateway.v1.yaml`, and `spec_version` in
     `fixtures/golden/nest/well-known.json`. `make lint` enforces this.
   - The draft registration flow is explicit: `/auth/register` creates an
     account once; `/auth/verify` authenticates existing accounts and returns
-    `404 not_registered` for an unknown key. This is a draft-only refinement;
-    downstream implementers must be told, because older P01 text said verify
-    created the account.
+    `404 not_registered` for an unknown key. This is a draft-only refinement.
   - Every schema needs at least one golden fixture in
-    `fixtures/manifest.yaml`. `make fixtures` fails on an uncovered schema.
+    `fixtures/manifest.yaml`. `make fixtures` fails on an uncovered schema,
+    including event schemas.
   - JSON Schema files intentionally have no `$id`. Relative file refs are
-    resolved against the file path by the fixture runner. Keep refs relative
-    and keep the repository layout intact when vendoring.
+    resolved against the file path by the fixture runner. Event schemas live in
+    `schemas/gateway/events/`, so the envelope ref is `../dispatch.yaml` and
+    nest refs are `../../nest/...`.
+  - Event schemas validate the complete dispatch, not just `d.data`. When
+    adding an event add the schema, a golden fixture, an invalid fixture, the
+    manifest entry, the AsyncAPI channel message, the `components.messages`
+    entry, the `sendDispatch` operation entry, the `docs/events.md` catalog and
+    schema map, and the changelog.
+  - Event wire names are lowercase dotted and must match
+    `^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$`. Uppercase planning labels such as
+    `MESSAGES_PRUNED` are descriptive only and must never be sent as `d.event`.
+  - P03 deliberately does **not** add `RESUME`, `RESUMED`, `HEARTBEAT_ACK`, or
+    `INVALID_SESSION` opcodes. Resume is `IDENTIFY.d.resume_token`; acceptance
+    is `READY.d.resumed`; heartbeat acknowledgement is a client `HEARTBEAT`;
+    failures use close codes.
+  - Every dispatch consumes a per-user sequence number, including typing,
+    presence, and voice. `READY` and heartbeats do not. Clients must ignore
+    unknown events and still advance their sequence.
+  - `messages.pruned` is one event per affected channel per retention batch. A
+    null `before_message_id` clears the channel cache; otherwise it is the
+    oldest surviving message after the batch. Clients must not sort by message
+    ID to find the boundary.
+  - Presence and voice events that establish initial state are sent after
+    `READY`. A member with no `presence.update` is offline. A null
+    `voice.state.channel_id` means the member left voice.
+  - `member.update` also covers embedded user-profile changes such as display
+    name and avatar, so there is no separate `user.update` event in P03.
   - OpenAPI `examples` must not `$ref` raw fixture JSON as an Example Object;
-    Redocly validates the target as an Example Object. Use `externalValue`, an
-    inline `value`, or no example.
+    use `externalValue`, an inline `value`, or no example.
   - The AsyncAPI License Object has no `identifier` field. Use `name` and
     `url`. The document is AsyncAPI 3.1; OpenAPI is 3.1; JSON Schema is
     2020-12.
   - Permission values are unsigned 64-bit integers encoded as **decimal
-    strings**. Do not send them as JSON numbers; values above 2^53 lose
-    precision. Unknown bits are preserved and ignored.
+    strings**. Do not send them as JSON numbers.
   - The default `@everyone` role cannot be deleted; role delete returns
-    `409 conflict`. Role hierarchy prevents changing roles at or above your
-    highest role.
-  - Room deletion returns `409 conflict` while the room still has channels.
-    Channel deletion is destructive and queues attachment files.
+    `409 conflict`. Room deletion returns `409 conflict` while the room still
+    has channels. Channel deletion is destructive and queues attachment files.
   - Message creation needs a `nonce` (16–128 printable ASCII). A replay returns
     `200` with the original message; a new message returns `201`. Reusing a
     nonce with different content returns `409 nonce_conflict`.
   - Message pagination accepts at most one of `before`, `after`, or `around`.
-    Cursors are opaque; do not use message IDs as cursors.
-  - `MessageCreateRequest` allows empty content only when at least one embed or
-    attachment ID is present. Empty arrays do not count as payload.
+    Cursors are opaque.
   - Embeds accept HTTPS URLs only. The nest must not download, proxy, cache, or
     re-host provider media.
   - Attachments are uploaded first (`message_id` is null), then attached via
     `attachment_ids` on message create. Download requires bearer auth and
     `VIEW_CHANNEL`; storage keys are never exposed.
-  - Channel `type` is intentionally an open string so future types are
-    additive. Servers must reject unknown types on create with
-    `400 invalid_request`.
   - Retention is a soft global limit. `batch_size` must not exceed
-    `max_messages`; enabling it triggers reconciliation and a drain. The
-    `MESSAGES_PRUNED` payload is not schema-defined until P03.
+    `max_messages`; enabling it triggers reconciliation and a drain.
   - `.npmrc` sets `ignore-scripts=true` for supply-chain hygiene. Do not depend
     on dependency install scripts.
   - The Makefile uses `node_modules/.stamp` and runs `npm ci` when
-    `package.json`, `package-lock.json`, or the stamp changes. Removing
-    `node_modules` is safe.
+    `package.json`, `package-lock.json`, or the stamp changes.
   - `make release` refuses an existing tag or a dirty tree. Run it only after
     the final commit and only after deciding the next spec version.
 - **Commands:**
@@ -126,13 +151,23 @@ Updated: 2026-12-08 by OpenCode
   - `make release` — tag `SPEC_VERSION`; manual after review.
   - `git tag -l` — confirm published spec tags.
 - **Open questions / downstream gaps:**
-  - Decide the next release identifier. P02 is additive, so `spec-v1.1.0-draft`
-    is a reasonable next tag; alternatively keep drafting through P05 and tag
-    a larger draft. Do not reuse `spec-v1.0.0-draft`.
-  - Materialize `plans/03-gateway.md`. It must add concrete event schemas for
-    messages (including embeds/attachments/reactions), channels, members,
-    presence, typing, voice, and `MESSAGES_PRUNED`, plus AsyncAPI updates.
-  - Should the nine ADRs listed in `docs/PLAN.md` be written during P03 or in a
+  - Decide the next release identifier. P02 and P03 are additive, so
+    `spec-v1.1.0-draft` is reasonable; alternatively keep drafting through P05
+    and tag a larger draft. Do not reuse `spec-v1.0.0-draft`.
+  - Materialize `plans/04-media.md`. It must add the voice join/leave REST
+    contract, the client-to-server voice-signal operation, SDP/ICE payloads,
+    codec policy, and any `voice_session_id` or device fields without
+    redefining the P03 `voice.state` event.
+  - Confirm the P03 event names, `session_id` format, presence status values,
+    and voice-state fields with nest and client implementers before they
+    implement against the draft.
+  - Decide whether to add a `nest.update` gateway event for owner metadata
+    changes.
+  - Decide whether `READY` should carry an initial state snapshot or whether
+    post-`READY` events plus REST remain the model.
+  - Confirm `messages.pruned` boundary semantics against client cache design.
+  - Confirm presence aggregation for multiple devices per user.
+  - Should the nine ADRs listed in `docs/PLAN.md` be written during P04 or in a
     dedicated pass? `docs/adr/` is empty.
   - `docs/errors.md`, `docs/versioning.md`, and `docs/media.md` are planned but
     still missing. Do not invent behavior that belongs there in schemas.
@@ -146,27 +181,44 @@ Updated: 2026-12-08 by OpenCode
     implementers.
   - Confirm attachment URLs as absolute API paths (`/api/v1/...`) versus
     absolute HTTPS URLs. The schema permits both.
-  - Confirm the gateway sequence scope and heartbeat defaults with nest and
-    client implementers before they implement against the draft.
 
 ## Current state
 
 | Item | State |
 |---|---|
-| Git repository | `main`, commits through P02, pushed to `origin` |
+| Git repository | `main`, commits through P03, pushed to `origin` |
 | Spec version | `1.0.0-draft` |
 | Draft tag | `spec-v1.0.0-draft` (P01 snapshot only) |
 | OpenAPI nest spec | v1 draft: 40 operations across discovery, auth, users, roles, members, nest settings, retention, rooms, channels, messages, reactions, attachments |
 | OpenAPI flock spec | missing |
-| AsyncAPI gateway spec | v1 draft: HELLO, IDENTIFY, READY, HEARTBEAT, DISPATCH envelope |
-| JSON Schemas | 50: 5 common, 40 nest, 5 gateway |
-| Fixtures | 88: 50 golden, 38 invalid |
+| AsyncAPI gateway spec | v1 draft: HELLO, IDENTIFY, READY, HEARTBEAT, DISPATCH, plus 22 event messages |
+| JSON Schemas | 72: 5 common, 40 nest, 27 gateway |
+| Fixtures | 132: 72 golden, 60 invalid |
 | Validation | `make check` green from clean install |
 | CI | GitHub Actions `Check` workflow |
-| Current chunk | P02 complete |
-| Next chunk | P03 not materialized |
+| Current chunk | P03 complete |
+| Next chunk | P04 media signaling; `plans/04-media.md` not materialized |
 
 ## Session log
+
+### 2026-12-08 — P03 gateway
+- Materialized `plans/03-gateway.md` from the master plan.
+- Added `READY.d.session_id` and documented that the P01 resume/heartbeat flow
+  is canonical; no redundant `RESUME`, `RESUMED`, `HEARTBEAT_ACK`, or
+  `INVALID_SESSION` opcodes.
+- Added `docs/events.md` with sequencing, authorization, delivery, ephemeral
+  event, catalog, schema-map, and per-event rules.
+- Added 22 complete-dispatch event schemas and golden/negative fixtures for
+  messages, reactions, typing, retention pruning, rooms, channels, members,
+  roles, presence, and voice state.
+- Added AsyncAPI event messages, `x-event-type` metadata, and `sendDispatch`
+  operation entries for every event.
+- Updated `docs/messages.md`, `docs/retention.md`, `docs/gateway.md`,
+  `README.md`, `docs/compatibility.md`, `docs/PLAN.md`, and `CHANGELOG.md`.
+- Commits: `6bb9ef7` (lifecycle/catalog foundation), `ba14a48` (message,
+  reaction, typing, prune events), `a3a4e10` (structure/member/presence/voice
+  events), `1b006ee` (AsyncAPI/docs), and the hand-off commit.
+- Pushed `main` to `origin`.
 
 ### 2026-12-08 — P02 auth and nest API
 - Materialized `plans/02-auth-nest.md` from the master plan.

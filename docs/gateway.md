@@ -2,8 +2,8 @@
 
 Status: draft, gateway v1. This document defines the WebSocket lifecycle,
 heartbeat, resume, and close-code behavior that the AsyncAPI document cannot
-express. Schemas live in `../schemas/gateway/`; shared behavior lives in
-`conventions.md`.
+express. Schemas live in `../schemas/gateway/`, the dispatch event catalog lives
+in [`events.md`](events.md), and shared behavior lives in `conventions.md`.
 
 All tokens, IDs, and hostnames in examples are test-only values.
 

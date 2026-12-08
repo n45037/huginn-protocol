@@ -315,7 +315,7 @@ components:
     memberUpdate:
       name: member.update
       title: member.update
-      summary: A member's nickname, roles, or timeout changed.
+      summary: A member's nickname, roles, timeout, or profile changed.
       contentType: application/json
       payload:
         $ref: '../schemas/gateway/events/member-update.yaml'

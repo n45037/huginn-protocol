@@ -134,7 +134,7 @@ the client must check their timestamps or flags rather than assuming freshness.
 | `channel.update` | `Channel` | channel viewers | A channel was renamed, reordered, or retyped |
 | `channel.delete` | `{channel_id, room_id}` | channel viewers | A channel was deleted |
 | `member.add` | `Member` | all members | A member joined the nest |
-| `member.update` | `Member` | all members | A member's nickname, roles, or timeout changed |
+| `member.update` | `Member` | all members | A member's nickname, roles, timeout, or profile changed |
 | `member.remove` | `{user_id}` | all members | A member left or was removed |
 | `role.create` | `Role` | all members | A role was created |
 | `role.update` | `Role` | all members | A role was changed |
@@ -299,7 +299,8 @@ are emitted.
   member receives no further channel events.
 - `member.add`, `member.update`, and `member.remove` are nest-scoped. They carry
   the same `Member` object as the REST member list. A member update covers
-  nickname, role assignment, and timeout changes.
+  nickname, role assignment, timeout changes, and changes to the embedded user
+  profile such as display name or avatar.
 - `role.create` and `role.update` carry the full `Role`. `role.delete` carries
   the role ID; clients remove the role from cached members. The default
   `@everyone` role cannot be deleted.

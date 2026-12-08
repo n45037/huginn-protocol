@@ -7,7 +7,7 @@ implementations vendor them. It is updated with every release.
 
 | Spec version | Status | Tag | Notes |
 |---|---|---|---|
-| `1.0.0-draft` | draft | `spec-v1.0.0-draft` | P01 foundation plus the P02 auth and nest API working tree |
+| `1.0.0-draft` | draft | `spec-v1.0.0-draft` | P01 foundation plus the P02 auth/nest API and P03 gateway events working tree |
 
 A draft may change between commits. Once a release tag is published, the tag is
 immutable and v1 is additive-only.
@@ -15,10 +15,11 @@ immutable and v1 is additive-only.
 ### Draft revision notes
 
 - The `spec-v1.0.0-draft` tag points at the P01 snapshot. It does **not**
-  include P02. Do not vendor the tag and expect registration, users, roles,
-  members, rooms, channels, messages, attachments, or retention.
-- The P02 working tree is untagged. Downstream repositories that vendor it
-  should pin the commit, not the P01 tag, until a new draft tag is published.
+  include P02 or P03. Do not vendor the tag and expect registration, users,
+  roles, members, rooms, channels, messages, attachments, retention, or gateway
+  events.
+- The P02 and P03 working tree is untagged. Downstream repositories that vendor
+  it should pin the commit, not the P01 tag, until a new draft tag is published.
 - P02 adds an explicit registration step. `POST /api/v1/auth/verify` now
   authenticates existing accounts only; an unknown public key returns
   `404 not_registered`. Clients must call `POST /api/v1/auth/register` once.
@@ -26,6 +27,20 @@ immutable and v1 is additive-only.
   remove or rename a released field.
 - P02 adds optional `limits` to discovery and nest info. Older clients ignore
   them; new clients fall back to the schema defaults when they are absent.
+- P03 adds 22 concrete gateway event schemas and the `docs/events.md` catalog:
+  `message.*`, `reaction.*`, `typing.start`, `messages.pruned`, `room.*`,
+  `channel.*`, `member.*`, `role.*`, `presence.update`, `voice.state`, and
+  `voice.speaking`. All are additive to the P01 dispatch envelope; clients that
+  do not know an event ignore it and advance their sequence.
+- P03 adds `READY.d.session_id`, an opaque diagnostic identifier. It is not a
+  credential and is not used for resume; older clients ignore it.
+- P03 does not add `RESUME`, `RESUMED`, `HEARTBEAT_ACK`, or `INVALID_SESSION`
+  opcodes. The P01 flow remains canonical: resume travels in
+  `IDENTIFY.d.resume_token`, acceptance is `READY.d.resumed`, heartbeat
+  acknowledgement is a client `HEARTBEAT`, and failures use close codes.
+- The wire event name for retention pruning is `messages.pruned`. Uppercase
+  planning labels such as `MESSAGES_PRUNED` are descriptive only and MUST NOT be
+  sent as `d.event` values.
 
 ## Implementation matrix
 
