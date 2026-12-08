@@ -8,7 +8,7 @@ Read first: `AGENTS.md`, `docs/PLAN.md`, this file.
 ## Tasks (5 max)
 
 - [x] **Task 1 — Repo skeleton.** Add `README.md`, `LICENSE` (AGPL-3.0-or-later), `CHANGELOG.md`, `SPEC_VERSION`, `.gitignore`, `docs/`, `plans/`, `scripts/`, `openapi/`, `asyncapi/`, `schemas/`, and `fixtures/`. Initialize git and make the initial commit.
-- [ ] **Task 2 — Conventions.** Write `docs/conventions.md`: ID formats and prefixes, RFC 3339 timestamps, cursor pagination, error envelope, auth headers, idempotency nonces, request IDs, unknown-field handling, and version negotiation.
+- [x] **Task 2 — Conventions.** Write `docs/conventions.md`: ID formats and prefixes, RFC 3339 timestamps, cursor pagination, error envelope, auth headers, idempotency nonces, request IDs, unknown-field handling, and version negotiation.
 - [ ] **Task 3 — Nest OpenAPI skeleton.** Write `openapi/nest.v1.yaml` covering the well-known document, auth challenge/verify, refresh/logout, and nest info. Use shared schemas from `schemas/common/` and `schemas/nest/`. Do not invent endpoints beyond the approved plan.
 - [ ] **Task 4 — Gateway AsyncAPI skeleton.** Write `asyncapi/gateway.v1.yaml` with HELLO, IDENTIFY, READY, HEARTBEAT, and DISPATCH, plus the heartbeat and reconnect semantics in `docs/gateway.md`.
 - [ ] **Task 5 — Validation and CI.** Add JSON Schema validation, golden and invalid fixtures for every defined shape, a Makefile (`lint`, `validate`, `fixtures`, `check`), and GitHub Actions. Tag `spec-v1.0.0-draft` after `make check` passes.
