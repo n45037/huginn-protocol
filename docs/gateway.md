@@ -278,28 +278,10 @@ missed events.
 
 ## 10. Close codes
 
-Standard WebSocket codes:
-
-| Code | Meaning | Client action |
-|---|---|---|
-| `1000` | Normal closure | Do not automatically reconnect unless the user asked |
-| `1001` | Gateway going away | Reconnect with backoff |
-| `1009` | Message too large | Fix the payload; do not retry unchanged |
-| `1011` | Gateway internal error | Reconnect with backoff |
-
-Application codes:
-
-| Code | Meaning | Client action |
-|---|---|---|
-| `4000` | Invalid payload, malformed `VOICE_SIGNAL`, or unknown client opcode | Fix the client; do not tight-loop |
-| `4001` | Unsupported gateway version | Upgrade or disconnect |
-| `4002` | Missing, invalid, or expired token | Refresh the REST token, then reconnect |
-| `4003` | Authenticated but forbidden | Do not retry automatically |
-| `4004` | IDENTIFY timeout | Reconnect with backoff |
-| `4008` | Heartbeat timeout | Reconnect with backoff and resume |
-| `4009` | Gateway or voice-signaling rate limit exceeded | Back off for at least 10 seconds |
-| `4010` | Session revoked | Re-authenticate through REST |
-| `4011` | Gateway shutting down | Reconnect with backoff |
+The canonical close-code catalog, including standard WebSocket codes and
+application codes `4000`–`4011`, is in [`errors.md`](errors.md). The lifecycle
+rules above define when each code is used; this section only records the
+handling rule.
 
 Close reasons are human-readable UTF-8 strings of at most 123 bytes. They are
 diagnostic only and are not a stable API. Unknown `4xxx` codes are treated as

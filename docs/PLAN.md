@@ -1,6 +1,6 @@
 # PLAN.md — Huginn Protocol
 
-Status: P01–P06 complete; protocol plan complete pending release and downstream adoption
+Status: P01–P06 complete; P07 release candidate in progress; P08 stable release blocked on downstream adoption
 Updated: 2026-12-08
 Repository: `huginn-protocol`
 
@@ -47,10 +47,11 @@ protocol/
     events.md
     media.md
     flock.md
+    errors.md
     versioning.md
     codegen.md
     contracts.md
-    errors.md
+    adoption.md
     adr/
   plans/
   scripts/
@@ -91,8 +92,10 @@ protocol/
 | P04 Media signaling | complete | `plans/04-media.md` |
 | P05 Flock API | complete | `plans/05-flock.md` |
 | P06 Compatibility harness | complete | `plans/06-compatibility.md` |
+| P07 Release candidate | in progress | `plans/07-release-candidate.md` |
+| P08 Stable release | blocked on downstream adoption | `plans/08-stable-release.md` |
 
-Each chunk has 3–5 tasks and must fit in one session. See `AGENTS.md` for the stop rule. P06 is the last chunk in the master-plan protocol section; later work is release review, downstream adoption, and any new chunk materialized from a revised master plan.
+Each chunk has 3–5 tasks and must fit in one session. See `AGENTS.md` for the stop rule. P06 ended the master-plan protocol section. P07 and P08 extend it with the release review and the stable release gate; P08 starts only after `huginn-nest`, `huginn-flock`, and `huginn-client` vendor the RC and pass the contract check.
 
 ## 7. Cross-repo contracts
 
@@ -127,6 +130,7 @@ Create ADRs in `docs/adr/` for:
 - Gateway sequence numbers, heartbeat, and resume.
 - Error envelope and request IDs.
 - Compatibility and deprecation policy.
+- REST voice session state plus `VOICE_SIGNAL` signaling, with no `VOICE_STATE` opcode.
 
 ## 10. Current state
 

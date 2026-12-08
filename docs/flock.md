@@ -495,6 +495,9 @@ a closed report. An unknown report ID returns `404 not_found`.
 | Missing or invalid admin token | `401 unauthorized` |
 | Bad signature | `401 invalid_signature` |
 | Challenge expired, used, unknown, or mismatched | `401 challenge_expired` |
+REST codes and statuses are defined in [`errors.md`](errors.md). This table maps
+flock behavior to the shared codes.
+
 | Admin token lacks capability | `403 forbidden` |
 | Unknown or delisted listing | `404 not_found` |
 | Registration for an existing record | `409 conflict` |

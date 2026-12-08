@@ -375,19 +375,7 @@ The server sends `type: "error"` when it cannot apply a signal:
 }
 ```
 
-Known codes:
-
-| Code | Meaning | Typical action |
-|---|---|---|
-| `invalid_sdp` | The SDP is malformed or lacks a required profile element | Re-offer with a valid SDP |
-| `invalid_candidate` | The ICE candidate is malformed | Discard the candidate |
-| `unknown_session` | The session ID is unknown or belongs to another user | Leave or join again |
-| `session_expired` | The session ended or was replaced | Leave or join again |
-| `negotiation_conflict` | The client offered while the server had an outstanding offer | Roll back and answer, then retry |
-| `unsupported_media` | The offer requests media the nest cannot accept | Re-offer without it or leave |
-| `rate_limited` | Too many signals in a short window | Back off and retry |
-| `internal` | The server failed to apply the signal | Leave or join again |
-
+The canonical `VOICE_SIGNAL` error catalog is in [`errors.md`](errors.md).
 `fatal` is authoritative. A fatal error means the session is over; the client
 MUST close its PeerConnection and leave or join again. A non-fatal error means
 the session remains usable. Unknown codes are treated according to `fatal`.

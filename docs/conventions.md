@@ -141,38 +141,11 @@ Every non-2xx JSON response uses one envelope:
 - `request_id` is the same opaque value returned in the `X-Request-Id`
   response header.
 
-Known codes and their HTTP status:
-
-| Code | Status | Meaning |
-|---|---|---|
-| `invalid_request` | 400 | Malformed or missing field |
-| `invalid_cursor` | 400 | Cursor expired or does not match the query |
-| `unauthorized` | 401 | Missing or unusable credentials |
-| `invalid_signature` | 401 | Ed25519 signature does not verify |
-| `challenge_expired` | 401 | Challenge expired, was used, or is unknown |
-| `token_expired` | 401 | Access or refresh token expired |
-| `token_revoked` | 401 | Token was revoked or refresh reuse was detected |
-| `forbidden` | 403 | Authenticated but not permitted |
-| `registration_closed` | 403 | Nest does not allow new accounts |
-| `invalid_invite` | 403 | Invite is unknown, expired, exhausted, or revoked |
-| `not_found` | 404 | Resource does not exist or is hidden |
-| `not_registered` | 404 | Public key has no account on this nest |
-| `already_registered` | 409 | Public key already has an account |
-| `username_taken` | 409 | Username is already in use on this nest |
-| `method_not_allowed` | 405 | Method is not supported for the path |
-| `conflict` | 409 | State conflict |
-| `nonce_conflict` | 409 | Idempotency nonce reused with different content |
-| `payload_too_large` | 413 | Body exceeds the limit |
-| `unsupported_media_type` | 415 | Content type is not accepted |
-| `verification_failed` | 422 | Flock could not verify a nest well-known document |
-| `rate_limited` | 429 | Rate limit exceeded; see `retry_after` |
-| `internal` | 500 | Unexpected server failure |
-| `unavailable` | 503 | Temporary unavailability |
-| `voice_unavailable` | 503 | Voice is disabled, at capacity, or the SFU is unavailable |
-
-The table is not exhaustive. v1 adds codes; it never removes or renames one.
-Clients MUST handle unknown codes through their HTTP status and a generic
-message.
+The canonical code catalog, HTTP status mapping, and `details` shapes are in
+[`errors.md`](errors.md). This section defines the envelope, the request-ID
+rule, and the fields every implementation must carry. v1 adds codes; it never
+removes or renames one, and clients MUST handle unknown codes through their HTTP
+status.
 
 ## 6. Request IDs
 

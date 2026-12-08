@@ -36,6 +36,8 @@ P01 snapshot and does not include P02–P06.
 
 - [Protocol conventions](docs/conventions.md): IDs, timestamps, pagination,
   errors, authentication, idempotency, and version negotiation.
+- [Errors](docs/errors.md): REST error envelope and catalog, gateway close
+  codes, and `VOICE_SIGNAL` error codes.
 - [Gateway](docs/gateway.md): WebSocket lifecycle, heartbeat, resume, and
   close codes.
 - [Gateway events](docs/events.md): dispatch event catalog, sequencing,
