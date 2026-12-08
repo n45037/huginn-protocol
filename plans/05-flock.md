@@ -60,15 +60,15 @@ Read first: `AGENTS.md`, `docs/PLAN.md`, `docs/PROGRESS.md`,
   `schemas/flock/well-known.yaml`, the shared `schemas/common/software.yaml`,
   the additive nest well-known fields (`public_key`, `tags`, `software`), golden
   and invalid fixtures, and version-lint coverage for the flock well-known.
-- [ ] **Task 2 — Signed registration contract.** Add the challenge request,
-  challenge response, and signed-action schemas. Add
+- [x] **Task 2 — Signed registration contract.** Add the challenge request,
+  challenge response, signed-action, and listing schemas. Add
   `POST /api/v1/challenges`, `POST /api/v1/nests`, `PUT
   /api/v1/nests/{nest_id}`, and `DELETE /api/v1/nests/{nest_id}` to
   `openapi/flock.v1.yaml`, with fixtures and the canonical signing bytes.
-- [ ] **Task 3 — Directory search and detail.** Add the listing schema and list
-  response, `GET /api/v1/nests` with text, tag, feature, API-version, sort,
-  limit, and cursor filters, and `GET /api/v1/nests/{nest_id}`, with fixtures
-  and visibility rules.
+- [ ] **Task 3 — Directory search and detail.** Add the list response,
+  `GET /api/v1/nests` with text, tag, feature, API-version, sort, limit, and
+  cursor filters, and `GET /api/v1/nests/{nest_id}`, with fixtures and
+  visibility rules.
 - [ ] **Task 4 — Reports and admin moderation.** Add the report create request,
   report, report list, report update, and admin listing update schemas, the
   report and admin operations, the `verification_failed` error, the `rpt_` ID

@@ -9,7 +9,7 @@
   },
   "scripts": {
     "lint": "node scripts/lint.mjs",
-    "validate:openapi": "redocly lint openapi/nest.v1.yaml",
+    "validate:openapi": "redocly lint openapi/nest.v1.yaml openapi/flock.v1.yaml",
     "validate:asyncapi": "node scripts/validate-asyncapi.mjs",
     "validate": "npm run validate:openapi && npm run validate:asyncapi",
     "fixtures": "node scripts/validate-fixtures.mjs",

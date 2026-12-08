@@ -151,6 +151,7 @@ if (!/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(specVersion)) {
 
 const versionSources = [
   ['openapi/nest.v1.yaml', YAML.parse(await readFile(path.join(root, 'openapi/nest.v1.yaml'), 'utf8'))?.info?.version],
+  ['openapi/flock.v1.yaml', YAML.parse(await readFile(path.join(root, 'openapi/flock.v1.yaml'), 'utf8'))?.info?.version],
   ['asyncapi/gateway.v1.yaml', YAML.parse(await readFile(path.join(root, 'asyncapi/gateway.v1.yaml'), 'utf8'))?.info?.version],
   ['fixtures/golden/nest/well-known.json', JSON.parse(await readFile(path.join(root, 'fixtures/golden/nest/well-known.json'), 'utf8'))?.spec_version],
   ['fixtures/golden/flock/well-known.json', JSON.parse(await readFile(path.join(root, 'fixtures/golden/flock/well-known.json'), 'utf8'))?.spec_version],

@@ -50,6 +50,31 @@ fixtures:
       - fixtures/golden/flock/well-known.json
     invalid:
       - fixtures/invalid/flock/well-known-missing-flock.json
+  - schema: schemas/flock/challenge-request.yaml
+    golden:
+      - fixtures/golden/flock/challenge-request.json
+    invalid:
+      - fixtures/invalid/flock/challenge-request-bad-action.json
+      - fixtures/invalid/flock/challenge-request-insecure-url.json
+  - schema: schemas/flock/challenge.yaml
+    golden:
+      - fixtures/golden/flock/challenge.json
+    invalid:
+      - fixtures/invalid/flock/challenge-bad-challenge.json
+  - schema: schemas/flock/signed-action.yaml
+    golden:
+      - fixtures/golden/flock/signed-action-register.json
+      - fixtures/golden/flock/signed-action-delete.json
+    invalid:
+      - fixtures/invalid/flock/signed-action-bad-signature.json
+      - fixtures/invalid/flock/signed-action-missing-challenge.json
+      - fixtures/invalid/flock/signed-action-insecure-url.json
+  - schema: schemas/flock/listing.yaml
+    golden:
+      - fixtures/golden/flock/listing.json
+    invalid:
+      - fixtures/invalid/flock/listing-bad-status.json
+      - fixtures/invalid/flock/listing-bad-nest-id.json
   - schema: schemas/nest/auth-challenge-request.yaml
     golden:
       - fixtures/golden/nest/auth-challenge-request.json
