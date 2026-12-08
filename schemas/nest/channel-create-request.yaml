@@ -2,7 +2,9 @@ $schema: https://json-schema.org/draft/2020-12/schema
 title: ChannelCreateRequest
 description: >-
   Request body for POST /api/v1/nest/channels. Requires MANAGE_CHANNELS or
-  ADMINISTRATOR. Unknown fields are ignored. The room must exist.
+  ADMINISTRATOR. Unknown fields are ignored. The room must exist. Servers MUST
+  reject a `type` they do not support with `400 invalid_request`; the field is
+  not an enum so future types remain additive.
 type: object
 required:
   - room_id

@@ -24,9 +24,13 @@ fixtures:
   - schema: schemas/common/page.yaml
     golden:
       - fixtures/golden/common/page.json
+    invalid:
+      - fixtures/invalid/common/page-missing-has-more.json
   - schema: schemas/common/limits.yaml
     golden:
       - fixtures/golden/common/limits.json
+    invalid:
+      - fixtures/invalid/common/limits-negative-message-length.json
   - schema: schemas/nest/summary.yaml
     golden:
       - fixtures/golden/nest/summary.json
@@ -78,6 +82,8 @@ fixtures:
   - schema: schemas/nest/user-profile.yaml
     golden:
       - fixtures/golden/nest/user-profile.json
+    invalid:
+      - fixtures/invalid/nest/user-profile-bad-id.json
   - schema: schemas/nest/user-update-request.yaml
     golden:
       - fixtures/golden/nest/user-update-request.json
@@ -96,6 +102,8 @@ fixtures:
   - schema: schemas/nest/role-create-request.yaml
     golden:
       - fixtures/golden/nest/role-create-request.json
+    invalid:
+      - fixtures/invalid/nest/role-create-request-missing-name.json
   - schema: schemas/nest/role-update-request.yaml
     golden:
       - fixtures/golden/nest/role-update-request.json
@@ -116,6 +124,8 @@ fixtures:
   - schema: schemas/nest/nest-update-request.yaml
     golden:
       - fixtures/golden/nest/nest-update-request.json
+    invalid:
+      - fixtures/invalid/nest/nest-update-request-empty.json
   - schema: schemas/nest/retention-settings.yaml
     golden:
       - fixtures/golden/nest/retention-settings.json
@@ -127,6 +137,8 @@ fixtures:
   - schema: schemas/nest/retention-update-request.yaml
     golden:
       - fixtures/golden/nest/retention-update-request.json
+    invalid:
+      - fixtures/invalid/nest/retention-update-request-empty.json
   - schema: schemas/nest/room.yaml
     golden:
       - fixtures/golden/nest/room.json
@@ -150,6 +162,8 @@ fixtures:
   - schema: schemas/nest/channel-create-request.yaml
     golden:
       - fixtures/golden/nest/channel-create-request.json
+    invalid:
+      - fixtures/invalid/nest/channel-create-request-missing-room.json
   - schema: schemas/nest/channel-update-request.yaml
     golden:
       - fixtures/golden/nest/channel-update-request.json
@@ -174,11 +188,15 @@ fixtures:
   - schema: schemas/nest/message.yaml
     golden:
       - fixtures/golden/nest/message.json
+    invalid:
+      - fixtures/invalid/nest/message-missing-author.json
   - schema: schemas/nest/message-create-request.yaml
     golden:
       - fixtures/golden/nest/message-create-request.json
     invalid:
       - fixtures/invalid/nest/message-create-request-empty.json
+      - fixtures/invalid/nest/message-create-request-empty-content.json
+      - fixtures/invalid/nest/message-create-request-empty-embeds.json
   - schema: schemas/nest/message-update-request.yaml
     golden:
       - fixtures/golden/nest/message-update-request.json
@@ -187,6 +205,8 @@ fixtures:
   - schema: schemas/nest/message-list-response.yaml
     golden:
       - fixtures/golden/nest/message-list-response.json
+    invalid:
+      - fixtures/invalid/nest/message-list-response-missing-page.json
   - schema: schemas/gateway/hello.yaml
     golden:
       - fixtures/golden/gateway/hello.json

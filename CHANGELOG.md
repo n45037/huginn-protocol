@@ -8,6 +8,44 @@ A published tag is immutable.
 
 ## [Unreleased]
 
+### Added
+
+- Explicit registration contract: `POST /api/v1/auth/register`, the
+  registration request schema, and the `registration_closed`, `invalid_invite`,
+  `not_registered`, `already_registered`, and `username_taken` error codes.
+- User profile and self-update schemas plus `GET/PATCH /api/v1/users/@me` and
+  `GET /api/v1/users/{user_id}`.
+- Permission bitfield schema and `docs/permissions.md`; role and member schemas
+  with list, create, update, and delete endpoints for roles.
+- Owner-only nest metadata update and retention status/update endpoints, with
+  `docs/retention.md`.
+- Room and channel schemas and CRUD endpoints, including filtered channel
+  listing and room deletion conflict rules.
+- Message, message-create, message-update, embed, attachment, reaction, and
+  message-list schemas; channel message CRUD with `before`/`after`/`around`
+  cursors; reaction add/remove; authenticated attachment upload and download.
+- `docs/messages.md` defining idempotent sends, pagination, edits, deletes,
+  mentions, embed validation, attachments, and reactions.
+- Optional `limits` on the discovery document and nest info.
+- Golden and negative fixtures for every new schema, including registration,
+  role, member, room, channel, message, embed, attachment, reaction, and
+  retention shapes.
+
+### Changed
+
+- `POST /api/v1/auth/verify` now authenticates an existing account only.
+  Unknown public keys return `404 not_registered`; clients create the account
+  once with `/api/v1/auth/register`. This is a draft-only refinement made before
+  the first non-draft release; no released field, endpoint, or error code was
+  removed or renamed.
+
+### Compatibility
+
+- P02 is additive to the v1 REST surface. `SPEC_VERSION` stays
+  `1.0.0-draft`.
+- The `spec-v1.0.0-draft` tag remains an immutable P01 snapshot. It does not
+  include P02. A new tag is published after review when the draft is released.
+
 ## [1.0.0-draft] - 2026-12-08
 
 ### Added

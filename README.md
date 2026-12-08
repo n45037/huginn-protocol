@@ -8,9 +8,21 @@ If this repository and an implementation disagree, this repository wins.
 
 ## Status
 
-Draft `1.0.0-draft`. The contract is usable for implementation work but is not
-frozen until the first non-draft release. v1 is additive-only: fields, opcodes,
-and events are never removed or renamed within v1.
+Draft `1.0.0-draft` (P01 foundation plus the P02 auth and nest API). The
+contract is usable for implementation work but is not frozen until the first
+non-draft release. v1 is additive-only: fields, opcodes, and events are never
+removed or renamed within v1. The `spec-v1.0.0-draft` tag is a P01 snapshot and
+does not include P02.
+
+## Contract surface
+
+- Discovery, Ed25519 challenge-response authentication, registration, token
+  rotation, and logout.
+- Nest metadata, owner-only settings, and message retention.
+- User profiles, roles, permission bitfields, and member lists.
+- Rooms, channels, message pagination, edits, deletes, embeds, reactions, and
+  authenticated attachments.
+- The gateway lifecycle and dispatch envelope; concrete events arrive in P03.
 
 ## Documentation
 

@@ -1,6 +1,6 @@
 # P02 — Auth and nest API
 
-Status: in progress
+Status: complete
 Goal: complete the registration contract and define the users, roles, members, nest settings, rooms, channels, messages, embeds, reactions, and attachments that the nest REST API exposes, with fixtures and docs.
 Prerequisites: P01 complete. `make check` green.
 Read first: `AGENTS.md`, `docs/PLAN.md`, `docs/PROGRESS.md`, `docs/conventions.md`, this file.
@@ -11,7 +11,7 @@ Read first: `AGENTS.md`, `docs/PLAN.md`, `docs/PROGRESS.md`, `docs/conventions.m
 - [x] **Task 2 — Identity and nest administration.** Add user profile and update schemas, the permission bitfield and `docs/permissions.md`, role and member schemas with list endpoints, nest update and retention schemas with `GET/PATCH /api/v1/nest/retention` and `PATCH /api/v1/nest`, and `docs/retention.md`.
 - [x] **Task 3 — Rooms and channels.** Add room and channel schemas, room and channel list envelopes, CRUD endpoints, and permission requirements. Update fixtures.
 - [x] **Task 4 — Messages and attachments.** Add message, message-create, message-update, embed, attachment, and reaction schemas; channel message CRUD and pagination; reaction endpoints; attachment upload and download contract. Update fixtures.
-- [ ] **Task 5 — Fixtures, compatibility, and docs.** Add negative fixtures for security-sensitive shapes, ensure every schema is covered in `fixtures/manifest.yaml`, update `CHANGELOG.md`, `docs/compatibility.md`, `docs/PLAN.md`, and the README where the contract surface changed, then run `make check`.
+- [x] **Task 5 — Fixtures, compatibility, and docs.** Add negative fixtures for security-sensitive shapes, ensure every schema is covered in `fixtures/manifest.yaml`, update `CHANGELOG.md`, `docs/compatibility.md`, `docs/PLAN.md`, and the README where the contract surface changed, then run `make check`.
 
 ## Acceptance criteria
 

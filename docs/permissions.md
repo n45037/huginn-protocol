@@ -78,13 +78,13 @@ permissions are the nest-wide baseline.
 |---|---|
 | `GET /api/v1/users/@me`, `PATCH /api/v1/users/@me` | Authenticated; self only |
 | `GET /api/v1/users/{user_id}` | Authenticated nest member |
-| `GET /api/v1/nest/roles` | Authenticated nest member |
+| `GET /api/v1/nest/roles`, `GET /api/v1/nest/roles/{role_id}` | Authenticated nest member |
 | `POST/PATCH/DELETE /api/v1/nest/roles...` | `MANAGE_ROLES` and role hierarchy |
 | `GET /api/v1/nest/members`, `GET /api/v1/nest/members/{user_id}` | Authenticated nest member |
 | `PATCH /api/v1/nest/members/{user_id}` | Self nickname, or `MANAGE_ROLES` for another member |
 | `PATCH /api/v1/nest` | Owner |
 | `GET/PATCH /api/v1/nest/retention` | Owner |
-| `GET /api/v1/nest/rooms`, `GET /api/v1/nest/channels` | Authenticated nest member; hidden channels filtered |
+| `GET /api/v1/nest/rooms`, `GET /api/v1/nest/rooms/{room_id}`, `GET /api/v1/nest/channels`, `GET /api/v1/nest/channels/{channel_id}` | Authenticated nest member; hidden channels return `404` |
 | `POST/PATCH/DELETE /api/v1/nest/rooms...`, `.../channels...` | `MANAGE_CHANNELS` |
 | `GET /api/v1/channels/{channel_id}/messages` | `VIEW_CHANNEL` |
 | `POST /api/v1/channels/{channel_id}/messages` | `VIEW_CHANNEL` and `SEND_MESSAGES` |

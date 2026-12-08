@@ -549,6 +549,37 @@ paths:
         '500':
           $ref: '#/components/responses/InternalError'
   /api/v1/nest/roles/{role_id}:
+    get:
+      tags:
+        - Roles
+      operationId: getRole
+      summary: Fetch one role
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/RoleId'
+      responses:
+        '200':
+          description: The role.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+            Huginn-Spec-Version:
+              $ref: '#/components/headers/SpecVersion'
+          content:
+            application/json:
+              schema:
+                $ref: '../schemas/nest/role.yaml'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
     patch:
       tags:
         - Roles
@@ -611,7 +642,7 @@ paths:
         - $ref: '#/components/parameters/RoleId'
       responses:
         '204':
-          description: Role deleted or already absent.
+          description: Role deleted.
           headers:
             X-Request-Id:
               $ref: '#/components/headers/RequestId'
@@ -816,6 +847,37 @@ paths:
         '500':
           $ref: '#/components/responses/InternalError'
   /api/v1/nest/rooms/{room_id}:
+    get:
+      tags:
+        - Rooms
+      operationId: getRoom
+      summary: Fetch one room
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/RoomId'
+      responses:
+        '200':
+          description: The room.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+            Huginn-Spec-Version:
+              $ref: '#/components/headers/SpecVersion'
+          content:
+            application/json:
+              schema:
+                $ref: '../schemas/nest/room.yaml'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
     patch:
       tags:
         - Rooms
@@ -875,7 +937,7 @@ paths:
         - $ref: '#/components/parameters/RoomId'
       responses:
         '204':
-          description: Room deleted or already absent.
+          description: Room deleted.
           headers:
             X-Request-Id:
               $ref: '#/components/headers/RequestId'
@@ -1068,7 +1130,7 @@ paths:
         - $ref: '#/components/parameters/ChannelId'
       responses:
         '204':
-          description: Channel deleted or already absent.
+          description: Channel deleted.
           headers:
             X-Request-Id:
               $ref: '#/components/headers/RequestId'

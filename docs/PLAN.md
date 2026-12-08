@@ -1,6 +1,6 @@
 # PLAN.md — Huginn Protocol
 
-Status: P01 complete; P02 next
+Status: P01 and P02 complete; P03 next
 Updated: 2026-12-08
 Repository: `huginn-protocol`
 
@@ -80,7 +80,7 @@ protocol/
 | Chunk | Status | File |
 |---|---|---|
 | P01 Spec foundation | complete | `plans/01-spec-foundation.md` |
-| P02 Auth and nest API | not started | `plans/02-auth-nest.md` (not materialized) |
+| P02 Auth and nest API | complete | `plans/02-auth-nest.md` |
 | P03 Gateway | not started | `plans/03-gateway.md` (not materialized) |
 | P04 Media signaling | not started | `plans/04-media.md` (not materialized) |
 | P05 Flock API | not started | `plans/05-flock.md` (not materialized) |
@@ -126,8 +126,13 @@ Create ADRs in `docs/adr/` for:
 
 - P01 is complete: conventions, nest OpenAPI, gateway AsyncAPI, schemas,
   fixtures, validation tooling, CI, and the `spec-v1.0.0-draft` tag.
-- No downstream snapshot exists yet; the draft is ready for nest, client, and
-  flock to vendor.
-- Only `plans/01-spec-foundation.md` is materialized. The next session
-  materializes `plans/02-auth-nest.md` before writing spec changes.
-- Start at P02.
+- P02 is complete: explicit registration, users, permissions, roles, members,
+  nest settings, retention, rooms, channels, messages, embeds, reactions, and
+  attachments, with fixtures and docs.
+- The `spec-v1.0.0-draft` tag remains a P01 snapshot. The P02 working tree is
+  untagged and `SPEC_VERSION` is still `1.0.0-draft`; publish a new tag after
+  review.
+- No downstream snapshot exists yet. Downstream repositories should vendor the
+  P02 commit, not the P01 tag, until a new tag is published.
+- P03 is next and `plans/03-gateway.md` is not materialized. Materialize it
+  before writing gateway event changes.
