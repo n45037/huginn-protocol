@@ -54,6 +54,8 @@ P02, P03, P04, or P05.
   implementation status.
 - [Versioning](docs/versioning.md): spec versions, release tags, changelog,
   deprecation, and the release checklist.
+- [Codegen](docs/codegen.md): generated Go and Rust wire types, the supported
+  schema subset, and the fixture conformance test.
 - [Plan](docs/PLAN.md): repository roadmap and chunk index.
 
 ## Repository layout
@@ -92,6 +94,8 @@ automatically when dependencies are missing or out of date.
 | `make validate` | Validate OpenAPI and AsyncAPI documents |
 | `make fixtures` | Run fixture contract tests |
 | `make check` | All of the above |
+| `make codegen` | Generate Go and Rust wire types into `dist/codegen/` |
+| `make codegen-check` | Verify deterministic output and compile both languages |
 | `make release-check` | Verify versions, changelog, and tag availability |
 | `make release` | Tag `SPEC_VERSION` after a reviewed, clean release |
 

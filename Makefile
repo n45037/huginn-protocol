@@ -18,7 +18,7 @@ SHELL := /bin/sh
 NODE ?= node
 NPM ?= npm
 
-.PHONY: install lint validate fixtures check release-check release
+.PHONY: install lint validate fixtures check codegen codegen-check release-check release
 
 node_modules/.stamp: package.json package-lock.json
 	$(NPM) ci --no-audit --no-fund
@@ -36,6 +36,14 @@ fixtures: node_modules/.stamp
 	$(NODE) scripts/validate-fixtures.mjs
 
 check: lint validate fixtures
+
+codegen: node_modules/.stamp
+	$(NODE) scripts/codegen.mjs
+
+codegen-check: codegen
+	$(NODE) scripts/codegen.mjs --check
+	cd dist/codegen/go && go build ./...
+	cd dist/codegen/rust && cargo test --quiet
 
 release-check: node_modules/.stamp
 	$(NODE) scripts/release-check.mjs
