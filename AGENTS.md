@@ -63,14 +63,20 @@ Do not read every file or all chunk files. Read only what the current chunk refe
 
 ## Commands
 
-These commands are created in P01. Until then, they are targets, not guarantees.
+These commands are the maintained repository workflows.
 
 ```bash
-make lint      # lint YAML, JSON, and Markdown links
-make validate  # validate OpenAPI, AsyncAPI, and JSON Schema
-make fixtures  # run the fixture contract tests
-make check     # lint + validate + fixtures
-make release   # tag the current spec version (manual, after review)
+make lint            # lint YAML, JSON, Markdown links, headers, and versions
+make validate        # validate OpenAPI and AsyncAPI documents
+make fixtures        # run the fixture contract tests
+make check           # lint + validate + fixtures
+make codegen         # generate Go and Rust types into dist/codegen/
+make codegen-check   # verify deterministic output, compile, run fixture tests
+make snapshot        # build dist/spec-snapshot/ with a SHA-256 manifest
+make snapshot-check  # build and verify the snapshot with the contract runner
+make contract-check  # verify a vendored spec via SPEC_DIR=<path>
+make release-check   # verify versions, changelog, and tag availability
+make release         # tag the current spec version (manual, after review)
 ```
 
 ## License headers

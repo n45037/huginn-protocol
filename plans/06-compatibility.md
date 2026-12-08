@@ -1,6 +1,6 @@
 # P06 — Compatibility harness
 
-Status: in progress
+Status: complete
 Goal: make downstream integration mechanically checkable. Define the spec
 release and versioning policy, generate Go and Rust wire types from the JSON
 Schemas, provide a deterministic vendored-snapshot builder and a contract
@@ -49,27 +49,27 @@ Read first: `AGENTS.md`, `docs/PLAN.md`, `docs/PROGRESS.md`,
 
 ## Tasks (5 max)
 
-- [ ] **Task 1 — Versioning and release policy.** Materialize this chunk file.
+- [x] **Task 1 — Versioning and release policy.** Materialize this chunk file.
   Add `docs/versioning.md` covering spec SemVer, draft and released versions,
   tag immutability, changelog rules, deprecation windows, breaking changes, and
   the downstream pinning flow. Add `scripts/release-check.mjs` and the
   `make release-check` target; wire it into `make release`. Update README and
   PLAN links.
-- [ ] **Task 2 — Generated Go and Rust wire types.** Add
+- [x] **Task 2 — Generated Go and Rust wire types.** Add
   `scripts/codegen.mjs` and `docs/codegen.md`. Generate a Go package and a
   Rust crate from every schema into `dist/codegen/`, with a support matrix,
   deterministic output, and loud failures for unsupported constructs. Add
   `make codegen` and `make codegen-check`; the check compiles both outputs.
-- [ ] **Task 3 — Snapshot and contract runner.** Extract the fixture engine
+- [x] **Task 3 — Snapshot and contract runner.** Extract the fixture engine
   into `scripts/lib/fixtures.mjs`. Add `scripts/snapshot.mjs` and
   `scripts/contract-check.mjs` with `make snapshot`, `make snapshot-check`, and
   `make contract-check SPEC_DIR=...` targets. Add `docs/contracts.md` covering
   vendoring, pinning, hash verification, and downstream CI.
-- [ ] **Task 4 — Compatibility matrix and CI.** Update
+- [x] **Task 4 — Compatibility matrix and CI.** Update
   `docs/compatibility.md` with the implementation matrix and the contract-check
   status. Add CI jobs for codegen compilation and snapshot contract checking.
   Update the README command table and repository layout.
-- [ ] **Task 5 — Coverage, validation, and hand-off.** Run `make check`,
+- [x] **Task 5 — Coverage, validation, and hand-off.** Run `make check`,
   `make codegen-check`, and `make snapshot-check`. Update `CHANGELOG.md`,
   `docs/PLAN.md`, `docs/PROGRESS.md`, and the chunk boxes. Commit and push.
 
@@ -112,4 +112,6 @@ Read first: `AGENTS.md`, `docs/PLAN.md`, `docs/PROGRESS.md`,
 
 ## Stop rule
 
-Do not start P07. Update `docs/PROGRESS.md` with a complete hand-off and stop.
+P06 is the last materialized chunk. Do not invent P07. Update
+`docs/PROGRESS.md` with a complete hand-off and stop; the next unit of work is
+release review and downstream adoption.

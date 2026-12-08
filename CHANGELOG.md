@@ -75,6 +75,19 @@ A published tag is immutable.
 - The `verification_failed` error code and the `rpt_` report ID prefix.
 - Golden and negative fixtures for every flock schema and the nest well-known
   key requirement.
+- `docs/versioning.md` defining spec SemVer, draft and released versions, tag
+  immutability, the changelog rule, deprecation windows, and the release
+  checklist; `scripts/release-check.mjs` and `make release-check` gate the
+  release.
+- `scripts/codegen.mjs` generating structural Go and Rust types from every
+  schema into gitignored `dist/codegen/`, plus `docs/codegen.md`, `make codegen`,
+  and `make codegen-check`. The check compiles both outputs and deserializes all
+  99 golden fixtures into the generated Rust types.
+- `scripts/snapshot.mjs` building a deterministic `dist/spec-snapshot/` with a
+  SHA-256 `manifest.json`, and `scripts/contract-check.mjs` verifying a
+  repository, snapshot, or downstream `spec/` tree. Adds `make snapshot`,
+  `make snapshot-check`, `make contract-check`, and `docs/contracts.md`.
+- CI jobs for the snapshot contract check and for Go/Rust codegen compilation.
 
 ### Changed
 
@@ -115,9 +128,18 @@ A published tag is immutable.
   connections and invite links work without a flock.
 - P05 adds the `verification_failed` error code and the `rpt_` report ID prefix.
   Older clients ignore the new code and prefix.
+- P06 is tooling-only. It adds no wire field, endpoint, opcode, event, error
+  code, or permission bit. Version sources and generated output do not change
+  the protocol surface.
+- Specification snapshots are the vendoring unit. A downstream repository that
+  edits its vendored `spec/` tree has forked the contract; `contract-check`
+  fails on hash mismatches and unlisted contract files.
+- Generated Go and Rust types are structural aids and are not committed here.
+  The JSON Schemas remain normative, and a codegen limitation is not a license
+  to weaken a schema.
 - The `spec-v1.0.0-draft` tag remains an immutable P01 snapshot. It does not
-  include P02, P03, P04, or P05. A new tag is published after review when the
-  draft is released.
+  include P02, P03, P04, P05, or the P06 tooling. A new tag is published after
+  review when the draft is released.
 
 ## [1.0.0-draft] - 2026-12-08
 

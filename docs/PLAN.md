@@ -1,6 +1,6 @@
 # PLAN.md — Huginn Protocol
 
-Status: P01, P02, P03, P04, and P05 complete; P06 next
+Status: P01–P06 complete; protocol plan complete pending release and downstream adoption
 Updated: 2026-12-08
 Repository: `huginn-protocol`
 
@@ -47,6 +47,9 @@ protocol/
     events.md
     media.md
     flock.md
+    versioning.md
+    codegen.md
+    contracts.md
     errors.md
     adr/
   plans/
@@ -87,9 +90,9 @@ protocol/
 | P03 Gateway | complete | `plans/03-gateway.md` |
 | P04 Media signaling | complete | `plans/04-media.md` |
 | P05 Flock API | complete | `plans/05-flock.md` |
-| P06 Compatibility harness | not started | `plans/06-compatibility.md` (not materialized) |
+| P06 Compatibility harness | complete | `plans/06-compatibility.md` |
 
-Each chunk has 3–5 tasks and must fit in one session. See `AGENTS.md` for the stop rule.
+Each chunk has 3–5 tasks and must fit in one session. See `AGENTS.md` for the stop rule. P06 is the last chunk in the master-plan protocol section; later work is release review, downstream adoption, and any new chunk materialized from a revised master plan.
 
 ## 7. Cross-repo contracts
 
@@ -143,10 +146,15 @@ Create ADRs in `docs/adr/` for:
   search and detail, public reports, admin moderation, the `verification_failed`
   error, the `rpt_` ID prefix, and the additive nest well-known fields
   `public_key`, `tags`, and `software`.
-- The `spec-v1.0.0-draft` tag remains a P01 snapshot. The P02, P03, P04, and P05
-  working tree is untagged and `SPEC_VERSION` is still `1.0.0-draft`; publish a
-  new tag after review.
+- P06 is complete: `docs/versioning.md`, `docs/codegen.md`, `docs/contracts.md`,
+  the release-check gate, generated Go and Rust wire types with a golden-fixture
+  conformance test, deterministic snapshots with SHA-256 manifests, the
+  contract runner, and CI jobs for snapshots and codegen.
+- The `spec-v1.0.0-draft` tag remains a P01 snapshot. The P02–P06 working tree is
+  untagged and `SPEC_VERSION` is still `1.0.0-draft`; publish a new tag after
+  review. `make release-check` currently refuses `1.0.0-draft` because that tag
+  already exists, which is the intended gate.
 - No downstream snapshot exists yet. Downstream repositories should vendor the
-  P05 commit, not the P01 tag, until a new tag is published.
-- P06 is next and `plans/06-compatibility.md` is not materialized. Materialize
-  it before adding codegen, contract harnesses, or release tooling.
+  P06 commit, not the P01 tag, until a new tag is published.
+- Remaining documentation gaps: `docs/errors.md`, `docs/adr/`, and a final
+  release identifier decision. These are release-review work, not a new chunk.
