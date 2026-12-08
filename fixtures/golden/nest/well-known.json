@@ -7,6 +7,15 @@
     "icon_url": "https://nest.example.test/icon.png",
     "public_url": "https://nest.example.test"
   },
+  "public_key": "11qYAYKxCrfVS_7TyWQHOg7hcvPapiMlrwIaaPcHURo",
+  "tags": [
+    "gaming",
+    "community"
+  ],
+  "software": {
+    "name": "huginn-nest",
+    "version": "0.1.0"
+  },
   "api": {
     "versions": [
       "v1"

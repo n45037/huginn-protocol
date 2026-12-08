@@ -17,6 +17,27 @@ properties:
     pattern: '^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$'
   nest:
     $ref: ./summary.yaml
+  public_key:
+    type: string
+    description: >-
+      Raw 32-byte Ed25519 nest identity public key, base64url without padding.
+      Required when `features.flock_registration` is true. Test-only in
+      examples.
+    pattern: '^[A-Za-z0-9_-]{43}$'
+  tags:
+    type: array
+    description: >-
+      Optional public tags used by flock search. Lowercase slugs. Unknown tags
+      are ignored by clients.
+    maxItems: 10
+    uniqueItems: true
+    items:
+      type: string
+      minLength: 1
+      maxLength: 32
+      pattern: '^[a-z0-9][a-z0-9-]*$'
+  software:
+    $ref: ../common/software.yaml
   api:
     type: object
     required:
@@ -59,3 +80,18 @@ properties:
     $ref: ../common/features.yaml
   limits:
     $ref: ../common/limits.yaml
+if:
+  properties:
+    features:
+      required:
+        - flock_registration
+      properties:
+        flock_registration:
+          const: true
+then:
+  required:
+    - public_key
+  properties:
+    public_key:
+      type: string
+      pattern: '^[A-Za-z0-9_-]{43}$'

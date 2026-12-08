@@ -31,6 +31,11 @@ fixtures:
       - fixtures/golden/common/limits.json
     invalid:
       - fixtures/invalid/common/limits-negative-message-length.json
+  - schema: schemas/common/software.yaml
+    golden:
+      - fixtures/golden/common/software.json
+    invalid:
+      - fixtures/invalid/common/software-missing-version.json
   - schema: schemas/nest/summary.yaml
     golden:
       - fixtures/golden/nest/summary.json
@@ -39,6 +44,12 @@ fixtures:
       - fixtures/golden/nest/well-known.json
     invalid:
       - fixtures/invalid/nest/well-known-missing-gateway.json
+      - fixtures/invalid/nest/well-known-flock-registration-missing-key.json
+  - schema: schemas/flock/well-known.yaml
+    golden:
+      - fixtures/golden/flock/well-known.json
+    invalid:
+      - fixtures/invalid/flock/well-known-missing-flock.json
   - schema: schemas/nest/auth-challenge-request.yaml
     golden:
       - fixtures/golden/nest/auth-challenge-request.json
