@@ -326,7 +326,7 @@ paths:
         Files an abuse report against a publicly visible listing. No account is
         required. The response never contains the reporter's address, account,
         or hash. Reports are rate-limited per source and listing. When the flock
-        advertises `features.reports` as false, the endpoint SHOULD return
+        advertises `features.reports` as false, the endpoint MUST return
         `404 not_found`.
       parameters:
         - $ref: '#/components/parameters/NestId'
@@ -390,6 +390,8 @@ paths:
             application/json:
               schema:
                 $ref: '../schemas/flock/listing-list-response.yaml'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -480,6 +482,8 @@ paths:
             application/json:
               schema:
                 $ref: '../schemas/flock/report-list-response.yaml'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':

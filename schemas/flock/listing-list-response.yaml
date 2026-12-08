@@ -1,8 +1,9 @@
 $schema: https://json-schema.org/draft/2020-12/schema
 title: FlockNestListResponse
 description: >-
-  Paged list of public nest listings. Delisted records are never included.
-  Ordering is defined by the request sort parameter.
+  Paged list of nest listings. Public endpoints exclude delisted records;
+  admin endpoints may include them. Ordering is defined by the request sort
+  parameter.
 type: object
 required:
   - items

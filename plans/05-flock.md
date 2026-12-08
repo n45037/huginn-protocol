@@ -1,6 +1,6 @@
 # P05 — Flock API
 
-Status: in progress
+Status: complete
 Goal: define the v1 public flock directory contract: the flock well-known
 document, the Ed25519 challenge/signature registration, update, and delete flow,
 listing search and detail, abuse reports, and admin moderation, with schemas,
@@ -73,7 +73,7 @@ Read first: `AGENTS.md`, `docs/PLAN.md`, `docs/PROGRESS.md`,
   report, report list, report update, and admin listing update schemas, the
   report and admin operations, the `verification_failed` error, the `rpt_` ID
   prefix, and fixtures. Document moderation and privacy rules.
-- [ ] **Task 5 — Coverage, validation, compatibility, and hand-off.** Cover
+- [x] **Task 5 — Coverage, validation, compatibility, and hand-off.** Cover
   every new schema in `fixtures/manifest.yaml`, add negative fixtures, update
   `package.json` and the lint version checks for both OpenAPI documents,
   update `CHANGELOG.md`, `docs/compatibility.md`, `docs/PLAN.md`, `README.md`,

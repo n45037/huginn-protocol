@@ -9,11 +9,11 @@ If this repository and an implementation disagree, this repository wins.
 ## Status
 
 Draft `1.0.0-draft` (P01 foundation, P02 auth and nest API, P03 gateway
-events, and P04 media signaling). The contract is usable for implementation
-work but is not frozen until the first non-draft release. v1 is additive-only:
-fields, opcodes, and events are never removed or renamed within v1. The
-`spec-v1.0.0-draft` tag is a P01 snapshot and does not include P02, P03, or
-P04.
+events, P04 media signaling, and P05 flock directory). The contract is usable
+for implementation work but is not frozen until the first non-draft release. v1
+is additive-only: fields, opcodes, and events are never removed or renamed
+within v1. The `spec-v1.0.0-draft` tag is a P01 snapshot and does not include
+P02, P03, P04, or P05.
 
 ## Contract surface
 
@@ -28,6 +28,9 @@ P04.
   presence, and voice state.
 - Voice sessions: join, roster, self-state, leave, moderator mute/deafen, ICE
   servers, Opus media policy, and `VOICE_SIGNAL` SDP/ICE signaling.
+- The public flock directory: flock well-known document, Ed25519
+  challenge/signature registration, listing update and delete, search and
+  detail, abuse reports, and admin delist/relist moderation.
 
 ## Documentation
 
@@ -39,6 +42,8 @@ P04.
   authorization, and per-event payload semantics.
 - [Media](docs/media.md): voice sessions, `VOICE_SIGNAL`, SDP/ICE/DTLS
   profile, codec policy, permissions, and failure handling.
+- [Flock](docs/flock.md): directory trust model, signed registration,
+  well-known verification, SSRF rules, search, reports, and moderation.
 - [Permissions](docs/permissions.md): role bitfield, resolution order, and
   endpoint requirements.
 - [Messages](docs/messages.md): pagination, idempotent sends, edits, embeds,
@@ -57,7 +62,7 @@ P04.
 | `asyncapi/` | AsyncAPI 3.1 document for the gateway |
 | `schemas/` | Shared JSON Schema 2020-12 definitions |
 | `fixtures/` | Golden and invalid examples used by contract tests |
-| `docs/` | Conventions, compatibility, gateway lifecycle, event catalog, and media rules |
+| `docs/` | Conventions, compatibility, gateway lifecycle, event catalog, media rules, and flock directory |
 | `plans/` | Chunked implementation plan for this repository |
 | `scripts/` | Validation and fixture tooling |
 

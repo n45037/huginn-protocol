@@ -1,6 +1,6 @@
 # PLAN.md — Huginn Protocol
 
-Status: P01, P02, P03, and P04 complete; P05 next
+Status: P01, P02, P03, P04, and P05 complete; P06 next
 Updated: 2026-12-08
 Repository: `huginn-protocol`
 
@@ -46,6 +46,7 @@ protocol/
     gateway.md
     events.md
     media.md
+    flock.md
     errors.md
     adr/
   plans/
@@ -84,7 +85,7 @@ protocol/
 | P02 Auth and nest API | complete | `plans/02-auth-nest.md` |
 | P03 Gateway | complete | `plans/03-gateway.md` |
 | P04 Media signaling | complete | `plans/04-media.md` |
-| P05 Flock API | not started | `plans/05-flock.md` (not materialized) |
+| P05 Flock API | complete | `plans/05-flock.md` |
 | P06 Compatibility harness | not started | `plans/06-compatibility.md` (not materialized) |
 
 Each chunk has 3–5 tasks and must fit in one session. See `AGENTS.md` for the stop rule.
@@ -136,10 +137,15 @@ Create ADRs in `docs/adr/` for:
 - P04 is complete: `docs/media.md`, the voice session REST contract and
   schemas, the `VOICE_SIGNAL` gateway operation and schema, `MUTE_MEMBERS` and
   `DEAFEN_MEMBERS`, `voice_unavailable`, and the media feature flags.
-- The `spec-v1.0.0-draft` tag remains a P01 snapshot. The P02, P03, and P04
+- P05 is complete: `docs/flock.md`, the flock well-known document, the shared
+  `SoftwareInfo` schema, the signed registration/update/delete contract, listing
+  search and detail, public reports, admin moderation, the `verification_failed`
+  error, the `rpt_` ID prefix, and the additive nest well-known fields
+  `public_key`, `tags`, and `software`.
+- The `spec-v1.0.0-draft` tag remains a P01 snapshot. The P02, P03, P04, and P05
   working tree is untagged and `SPEC_VERSION` is still `1.0.0-draft`; publish a
   new tag after review.
 - No downstream snapshot exists yet. Downstream repositories should vendor the
-  P04 commit, not the P01 tag, until a new tag is published.
-- P05 is next and `plans/05-flock.md` is not materialized. Materialize it
-  before writing flock changes.
+  P05 commit, not the P01 tag, until a new tag is published.
+- P06 is next and `plans/06-compatibility.md` is not materialized. Materialize
+  it before adding codegen, contract harnesses, or release tooling.

@@ -59,6 +59,22 @@ A published tag is immutable.
   `self_stream`; the payload is the shared REST `VoiceState` object.
 - Golden and negative fixtures for every voice schema and `VOICE_SIGNAL`
   variant.
+- `docs/flock.md` defining the flock trust model, registration and signature
+  flow, well-known verification and SSRF constraints, listing status, search,
+  reports, admin moderation, and replaceability.
+- The flock well-known document at `/.well-known/huginn-flock.json`, the shared
+  `SoftwareInfo` schema, and flock API version advertisement.
+- `openapi/flock.v1.yaml` with 12 operations: flock discovery, challenge
+  issuance, signed register/update/delete, search and detail, public reports,
+  and admin listing/report moderation.
+- Flock schemas for the well-known document, challenge request and response,
+  signed action, listing, listing list, report create/list/update, and admin
+  listing update.
+- Optional additive nest well-known fields `public_key`, `tags`, and `software`;
+  `public_key` is required when `features.flock_registration` is true.
+- The `verification_failed` error code and the `rpt_` report ID prefix.
+- Golden and negative fixtures for every flock schema and the nest well-known
+  key requirement.
 
 ### Changed
 
@@ -84,9 +100,24 @@ A published tag is immutable.
 - P04 does not define a `VOICE_STATE` gateway op. Joining, updating, and
   leaving voice are REST operations; roster changes are `voice.state`
   dispatches. The master-plan `VOICE_STATE` sketch is descriptive only.
+- P05 is additive to the v1 REST surface. It adds a separate flock OpenAPI
+  document and does not change any nest endpoint or field that P01–P04
+  published. The nest well-known document only gains optional fields;
+  `public_key` becomes required only for nests that advertise
+  `features.flock_registration`.
+- P05 normalizes the master-plan flock sketch to `/api/v1` and
+  `/.well-known/huginn-flock.json`. The master-plan `/v1/challenges` and
+  `/.well-known/huginn-nest.json` paths are descriptive only; the normative nest
+  well-known path remains `/.well-known/huginn`.
+- P05 listing metadata is derived from the nest well-known document. The signed
+  registration action authorizes an action and URL; it does not carry editable
+  listing fields. Flock listings remain discovery hints, and direct nest
+  connections and invite links work without a flock.
+- P05 adds the `verification_failed` error code and the `rpt_` report ID prefix.
+  Older clients ignore the new code and prefix.
 - The `spec-v1.0.0-draft` tag remains an immutable P01 snapshot. It does not
-  include P02, P03, or P04. A new tag is published after review when the draft
-  is released.
+  include P02, P03, P04, or P05. A new tag is published after review when the
+  draft is released.
 
 ## [1.0.0-draft] - 2026-12-08
 

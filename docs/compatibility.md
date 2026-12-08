@@ -7,7 +7,7 @@ implementations vendor them. It is updated with every release.
 
 | Spec version | Status | Tag | Notes |
 |---|---|---|---|
-| `1.0.0-draft` | draft | `spec-v1.0.0-draft` | P01 foundation plus the P02 auth/nest API, P03 gateway events, and P04 media signaling working tree |
+| `1.0.0-draft` | draft | `spec-v1.0.0-draft` | P01 foundation plus the P02 auth/nest API, P03 gateway events, P04 media signaling, and P05 flock directory working tree |
 
 A draft may change between commits. Once a release tag is published, the tag is
 immutable and v1 is additive-only.
@@ -15,11 +15,11 @@ immutable and v1 is additive-only.
 ### Draft revision notes
 
 - The `spec-v1.0.0-draft` tag points at the P01 snapshot. It does **not**
-  include P02, P03, or P04. Do not vendor the tag and expect registration,
+  include P02, P03, P04, or P05. Do not vendor the tag and expect registration,
   users, roles, members, rooms, channels, messages, attachments, retention,
-  gateway events, or voice signaling.
-- The P02, P03, and P04 working tree is untagged. Downstream repositories that
-  vendor it should pin the commit, not the P01 tag, until a new draft tag is
+  gateway events, voice signaling, or the flock directory.
+- The P02, P03, P04, and P05 working tree is untagged. Downstream repositories
+  that vendor it should pin the commit, not the P01 tag, until a new draft tag is
   published.
 - P02 adds an explicit registration step. `POST /api/v1/auth/verify` now
   authenticates existing accounts only; an unknown public key returns
@@ -54,14 +54,28 @@ immutable and v1 is additive-only.
   preserve them and ignore them.
 - P04 does not add a `VOICE_STATE` gateway op. Voice state changes are REST and
   fan out as `voice.state`; SDP and ICE travel in `VOICE_SIGNAL`.
+- P05 adds a separate flock OpenAPI 3.1 document and the
+  `/.well-known/huginn-flock.json` discovery document. Flock REST paths are
+  under `/api/v1`; the master-plan `/v1` sketch is not normative.
+- P05 adds signed flock registration, update, and delete. The signed action is
+  Ed25519 over `huginn-flock-v1`, the action, nest ID, canonical URL, challenge,
+  and timestamp. Listing metadata is derived from the nest well-known document,
+  so a signed action does not carry editable listing fields.
+- P05 adds optional nest well-known fields `public_key`, `tags`, and `software`.
+  `public_key` is required only when `features.flock_registration` is true.
+  Older clients ignore the new fields.
+- P05 adds the `verification_failed` error code (`422`) and the `rpt_` report ID
+  prefix. Older clients ignore unknown codes and IDs.
+- Flock listings are discovery hints. A client MUST verify the nest directly
+  over TLS and MUST NOT treat flock metadata as an identity assertion.
 
 ## Implementation matrix
 
-| Implementation | Repository | Vendored spec | REST v1 | Gateway v1 | Status |
-|---|---|---|---|---|---|
-| Huginn Nest | `huginn-nest` | none | no | no | not started |
-| Huginn Client | `huginn-client` | none | no | no | not started |
-| Huginn Flock | `huginn-flock` | none | no | no | not started |
+| Implementation | Repository | Vendored spec | REST v1 | Gateway v1 | Flock API v1 | Status |
+|---|---|---|---|---|---|---|
+| Huginn Nest | `huginn-nest` | none | no | no | n/a | not started |
+| Huginn Client | `huginn-client` | none | no | no | n/a | not started |
+| Huginn Flock | `huginn-flock` | none | n/a | n/a | no | not started |
 
 `none` means the repository has not vendored a snapshot yet. Downstream
 repositories record the exact value of `SPEC_VERSION` in their vendored `spec/`

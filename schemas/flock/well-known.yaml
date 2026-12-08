@@ -69,7 +69,7 @@ properties:
         type: integer
         description: Maximum tags accepted on a listing.
         minimum: 1
-        maximum: 100
+        maximum: 10
         default: 10
       health_check_interval_ms:
         type: integer
@@ -80,5 +80,5 @@ properties:
         type: integer
         description: Maximum length of report details.
         minimum: 1
-        maximum: 100000
+        maximum: 2000
         default: 2000

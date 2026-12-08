@@ -73,8 +73,8 @@ Rules:
 - `api.versions` lists supported REST path versions, highest first. v1 is `v1`.
 - `api.base_url` is the absolute base URL for the versioned REST API, including
   the `/api/v1` path.
-- `features.reports` gates the public report endpoint. `features.federation`
-  is false in v1.
+- `features.reports` gates the public report endpoint. When it is false, the
+  endpoint MUST return `404 not_found`. `features.federation` is false in v1.
 - `limits` is optional and informational. `max_tags` bounds listing tags,
   `health_check_interval_ms` is the advertised health-check period, and
   `report_max_length` bounds report details.
@@ -168,8 +168,8 @@ Rules:
 - A challenge is valid for 300 seconds, is single-use, and is bound to the
   requested `action`, `nest_id`, and canonical `url`.
 - The flock MUST verify the signature before consuming the challenge. A failed
-  signature does not consume it; a valid signature consumes it atomically with
-  the state change.
+  signature does not consume it; a valid signature consumes it before the
+  action proceeds.
 - An expired, reused, unknown, or field-mismatched challenge returns
   `401 challenge_expired`.
 - A bad Ed25519 signature returns `401 invalid_signature`.
@@ -389,7 +389,7 @@ Request body:
   response MUST NOT contain the reporter's address, account, or hash.
 - Report creation is rate-limited per source and per listing. A flock SHOULD
   limit one open report per source and listing per 24 hours and SHOULD require a
-  proof-of-work or CAPTCHA outside the JSON contract when abuse is detected.
+  proof-of-work or CAPTCHA at the edge when abuse is detected.
 - The flock MAY store a salted hash of the reporter's source address for abuse
   control. It MUST NOT store or log the raw address for this purpose and MUST
   NOT expose the hash through the API.
