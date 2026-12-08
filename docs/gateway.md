@@ -31,6 +31,7 @@ Message types:
 | `IDENTIFY` | client to gateway | `../schemas/gateway/identify.yaml` | Access token, version selection, optional resume |
 | `READY` | gateway to client | `../schemas/gateway/ready.yaml` | Authenticated user and resume state |
 | `HEARTBEAT` | both | `../schemas/gateway/heartbeat.yaml` | Liveness and sequence acknowledgement |
+| `VOICE_SIGNAL` | both | `../schemas/gateway/voice-signal.yaml` | SDP offers and answers, trickle ICE, and signaling errors |
 | `DISPATCH` | gateway to client | `../schemas/gateway/dispatch.yaml` | Sequenced event envelope |
 
 ### 1.1 Opcode decisions
@@ -51,6 +52,14 @@ Adding duplicate opcodes later would be additive, but implementations MUST NOT
 invent them before this document defines them. The event catalog is in
 [`events.md`](events.md).
 
+Voice state changes follow the same rule. v1 does **not** define a client
+`VOICE_STATE` gateway op: joining, updating, and leaving a voice channel are
+REST operations on `/api/v1/channels/{channel_id}/voice`, and the server fans
+out the P03 `voice.state` dispatch. `VOICE_SIGNAL` carries only SDP and ICE; it
+does not change roster state. The earlier master-plan sketch listed a
+bidirectional `VOICE_STATE` op; it is not part of v1 because it would duplicate
+the REST mutation and the dispatch. See [`media.md`](media.md).
+
 ## 2. Connection lifecycle
 
 1. The client opens the WSS connection. It sends nothing until `HELLO` arrives.
@@ -65,7 +74,8 @@ invent them before this document defines them. The event catalog is in
    user who is not permitted to connect.
 7. After `READY`, the gateway sends `DISPATCH` messages in sequence order and
    `HEARTBEAT` messages at the negotiated interval. The client sends
-   `HEARTBEAT` acknowledgements and nothing else in v1.
+   `HEARTBEAT` acknowledgements and, while it has an active voice session,
+   `VOICE_SIGNAL` frames. It sends nothing else in v1.
 
 The client MUST close with `1000` if it cannot support the version advertised
 in `HELLO`. It SHOULD show an upgrade requirement and MUST NOT retry in a tight
@@ -109,7 +119,8 @@ them from each `HELLO`.
   with `4001`.
 - `capabilities` is advisory. The gateway ignores unknown values and MUST NOT
   reject a connection because of one.
-- `resume_token`, when present, requests replay of missed events. See section 7.
+- `resume_token`, when present, requests replay of missed events. See sections
+  7 and 9.
 
 The gateway MUST validate the token before sending `READY`. An expired or
 revoked token closes with `4002`. A token revoked while the session is live
@@ -195,7 +206,48 @@ MUST still advance their processed sequence. Known event names, payloads,
 audiences, and retention-prune semantics are defined in
 [`events.md`](events.md). A new event type is an additive v1 change.
 
-## 8. Resume and reconnect
+## 8. VOICE_SIGNAL
+
+`VOICE_SIGNAL` carries WebRTC signaling for an active voice session:
+
+```json
+{
+  "op": "VOICE_SIGNAL",
+  "d": {
+    "voice_session_id": "test-only-voice-session-0001",
+    "type": "offer",
+    "negotiation_id": "test-only-negotiation-0001",
+    "sdp": "v=0\r\n..."
+  }
+}
+```
+
+- It is not a dispatch. It does not consume a sequence number, is not stored in
+  the resume buffer, and is not replayed.
+- The client sends `offer`, `answer`, and `ice`. The server sends `offer`,
+  `answer`, `ice`, and `error`. A client MUST NOT send `error`.
+- `voice_session_id` identifies an active session owned by the authenticated
+  user. An unknown, expired, or foreign session produces a fatal error.
+- `negotiation_id` is an opaque string chosen by the offerer, unique per offer,
+  and echoed in the answer. Offers and answers require it. ICE candidates carry
+  the negotiation they belong to.
+- Offers and answers carry `sdp`. ICE frames carry a `candidate` object or
+  `candidate: null` for end-of-candidates. Errors carry `code`, `message`, and
+  `fatal`.
+- The client is the polite peer and the server is the impolite peer. The
+  rollback and glare rules are in [`media.md`](media.md).
+- A malformed frame or an unknown `type` closes the connection with `4000`.
+  Excessive signaling produces a non-fatal `rate_limited` error and can close
+  the connection with `4009`.
+- `VOICE_SIGNAL` is gated by the `media` and `voice` feature flags and the
+  `media.v1` capability. A server MUST NOT send media extensions to a client
+  that did not advertise the capability. A client MUST NOT send
+  `VOICE_SIGNAL` before a successful voice join.
+- The payload schema is `../schemas/gateway/voice-signal.yaml`. The complete
+  media contract, including SDP, ICE, DTLS, codec policy, permissions, and
+  failure handling, is in [`media.md`](media.md).
+
+## 9. Resume and reconnect
 
 `READY` issues a fresh `resume_token` on every connection. The token is opaque,
 bound to the user and nest, expires after `resume_window_ms`, and is sensitive.
@@ -224,7 +276,7 @@ capping at 60 seconds. A resume attempt uses the latest token. After a
 `resumed` false `READY`, the client resets pagination and state that depends on
 missed events.
 
-## 9. Close codes
+## 10. Close codes
 
 Standard WebSocket codes:
 
@@ -239,13 +291,13 @@ Application codes:
 
 | Code | Meaning | Client action |
 |---|---|---|
-| `4000` | Invalid payload or unknown client opcode | Fix the client; do not tight-loop |
+| `4000` | Invalid payload, malformed `VOICE_SIGNAL`, or unknown client opcode | Fix the client; do not tight-loop |
 | `4001` | Unsupported gateway version | Upgrade or disconnect |
 | `4002` | Missing, invalid, or expired token | Refresh the REST token, then reconnect |
 | `4003` | Authenticated but forbidden | Do not retry automatically |
 | `4004` | IDENTIFY timeout | Reconnect with backoff |
 | `4008` | Heartbeat timeout | Reconnect with backoff and resume |
-| `4009` | Gateway rate limit exceeded | Back off for at least 10 seconds |
+| `4009` | Gateway or voice-signaling rate limit exceeded | Back off for at least 10 seconds |
 | `4010` | Session revoked | Re-authenticate through REST |
 | `4011` | Gateway shutting down | Reconnect with backoff |
 
@@ -253,7 +305,7 @@ Close reasons are human-readable UTF-8 strings of at most 123 bytes. They are
 diagnostic only and are not a stable API. Unknown `4xxx` codes are treated as
 non-retryable until the client has re-authenticated or upgraded.
 
-## 10. Limits and security
+## 11. Limits and security
 
 - One connection carries exactly one authenticated user.
 - The gateway enforces per-user message and event limits. Exceeding them closes
@@ -264,10 +316,16 @@ non-retryable until the client has re-authenticated or upgraded.
   strings. Resume tokens are bearer credentials for replaying private events.
 - The gateway MUST NOT send an event to a user who is no longer authorized to
   receive it, even during replay.
+- `VOICE_SIGNAL` is rate-limited per session. The server MUST cap SDP size,
+  candidate count, and signal rate before allocating media resources, and MUST
+  NOT queue unbounded signaling for a slow client. Limits and failure handling
+  are in [`media.md`](media.md).
+- Voice signaling MUST NOT be used to authorize a session or to change roster
+  state. Those are REST and `voice.state` responsibilities.
 - Servers SHOULD use TLS session resumption and compression only where they do
   not create a compression side channel for secrets.
 
-## 11. Version negotiation
+## 12. Version negotiation
 
 Gateway versions are positive integer strings. The gateway advertises its
 preferred version in `HELLO` and all versions in the discovery document. The
@@ -279,6 +337,11 @@ v1 is additive-only:
 - New optional fields MAY appear in any message. Clients ignore unknown ones.
 - New event types MAY appear in `DISPATCH`. Clients ignore unknown ones but
   still advance their sequence.
+- `VOICE_SIGNAL` is additive to the v1 opcode set but feature-gated. A client
+  sends it only after a successful voice join and only when the nest advertises
+  the media feature and the client advertised `media.v1`. A server MUST NOT send
+  a media extension to a client that did not advertise it. New signal types are
+  not additive for old clients; they require a new capability.
 - New required client fields are breaking and require a new gateway version.
 - Removing or renaming an opcode, field, event, or close code requires a new
   gateway version.
