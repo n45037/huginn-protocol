@@ -74,8 +74,9 @@ protocol/
 - Breaking changes require v2 and a migration guide.
 - Deprecations get at least two minor releases and twelve months.
 - `docs/compatibility.md` tracks which client/nest/flock versions implement which spec version.
+- `docs/versioning.md` defines versions, tags, changelog, deprecation, and the release checklist.
 - Every schema has golden and negative fixtures; downstream CI runs them.
-- Released tags are immutable.
+- Released tags are immutable; `make release-check` gates a release.
 
 ## 6. Chunk index
 

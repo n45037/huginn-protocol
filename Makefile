@@ -18,7 +18,7 @@ SHELL := /bin/sh
 NODE ?= node
 NPM ?= npm
 
-.PHONY: install lint validate fixtures check release
+.PHONY: install lint validate fixtures check release-check release
 
 node_modules/.stamp: package.json package-lock.json
 	$(NPM) ci --no-audit --no-fund
@@ -37,7 +37,10 @@ fixtures: node_modules/.stamp
 
 check: lint validate fixtures
 
-release: check
+release-check: node_modules/.stamp
+	$(NODE) scripts/release-check.mjs
+
+release: check release-check
 	@version="$$(cat SPEC_VERSION)"; \
 	tag="spec-v$$version"; \
 	if git rev-parse -q --verify "refs/tags/$$tag" >/dev/null; then \
