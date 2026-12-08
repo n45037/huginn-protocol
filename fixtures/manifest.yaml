@@ -21,6 +21,12 @@ fixtures:
       - fixtures/golden/common/features.json
     invalid:
       - fixtures/invalid/common/features-not-boolean.json
+  - schema: schemas/common/page.yaml
+    golden:
+      - fixtures/golden/common/page.json
+  - schema: schemas/common/limits.yaml
+    golden:
+      - fixtures/golden/common/limits.json
   - schema: schemas/nest/summary.yaml
     golden:
       - fixtures/golden/nest/summary.json
@@ -69,6 +75,58 @@ fixtures:
       - fixtures/golden/nest/nest-info.json
     invalid:
       - fixtures/invalid/nest/nest-info-negative-count.json
+  - schema: schemas/nest/user-profile.yaml
+    golden:
+      - fixtures/golden/nest/user-profile.json
+  - schema: schemas/nest/user-update-request.yaml
+    golden:
+      - fixtures/golden/nest/user-update-request.json
+    invalid:
+      - fixtures/invalid/nest/user-update-empty.json
+  - schema: schemas/nest/permission-bitfield.yaml
+    golden:
+      - fixtures/golden/nest/permission-bitfield.json
+    invalid:
+      - fixtures/invalid/nest/permission-bitfield-negative.json
+  - schema: schemas/nest/role.yaml
+    golden:
+      - fixtures/golden/nest/role.json
+    invalid:
+      - fixtures/invalid/nest/role-bad-color.json
+  - schema: schemas/nest/role-create-request.yaml
+    golden:
+      - fixtures/golden/nest/role-create-request.json
+  - schema: schemas/nest/role-update-request.yaml
+    golden:
+      - fixtures/golden/nest/role-update-request.json
+  - schema: schemas/nest/role-list-response.yaml
+    golden:
+      - fixtures/golden/nest/role-list-response.json
+  - schema: schemas/nest/member.yaml
+    golden:
+      - fixtures/golden/nest/member.json
+    invalid:
+      - fixtures/invalid/nest/member-bad-role-prefix.json
+  - schema: schemas/nest/member-update-request.yaml
+    golden:
+      - fixtures/golden/nest/member-update-request.json
+  - schema: schemas/nest/member-list-response.yaml
+    golden:
+      - fixtures/golden/nest/member-list-response.json
+  - schema: schemas/nest/nest-update-request.yaml
+    golden:
+      - fixtures/golden/nest/nest-update-request.json
+  - schema: schemas/nest/retention-settings.yaml
+    golden:
+      - fixtures/golden/nest/retention-settings.json
+    invalid:
+      - fixtures/invalid/nest/retention-negative-max.json
+  - schema: schemas/nest/retention-status.yaml
+    golden:
+      - fixtures/golden/nest/retention-status.json
+  - schema: schemas/nest/retention-update-request.yaml
+    golden:
+      - fixtures/golden/nest/retention-update-request.json
   - schema: schemas/gateway/hello.yaml
     golden:
       - fixtures/golden/gateway/hello.json

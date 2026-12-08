@@ -18,6 +18,10 @@ and events are never removed or renamed within v1.
   errors, authentication, idempotency, and version negotiation.
 - [Gateway](docs/gateway.md): WebSocket lifecycle, heartbeat, resume, and
   close codes.
+- [Permissions](docs/permissions.md): role bitfield, resolution order, and
+  endpoint requirements.
+- [Retention](docs/retention.md): optional global message limit, eviction, and
+  the owner-only API.
 - [Compatibility](docs/compatibility.md): spec versions and downstream
   implementation status.
 - [Plan](docs/PLAN.md): repository roadmap and chunk index.

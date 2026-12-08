@@ -29,7 +29,13 @@ tags:
   - name: Auth
     description: Ed25519 challenge-response authentication and token lifecycle.
   - name: Nest
-    description: Public nest metadata.
+    description: Public nest metadata and owner-only nest settings.
+  - name: Users
+    description: Per-nest user profiles.
+  - name: Roles
+    description: Role definitions and hierarchy.
+  - name: Members
+    description: Nest membership and per-nest nicknames.
 paths:
   /.well-known/huginn:
     get:
@@ -312,7 +318,535 @@ paths:
           $ref: '#/components/responses/InternalError'
         '503':
           $ref: '#/components/responses/Unavailable'
+    patch:
+      tags:
+        - Nest
+      operationId: updateNest
+      summary: Update public nest metadata
+      description: |
+        Owner-only. Updates the display name, description, or icon. Public URLs,
+        IDs, and keys are immutable in v1. Omitting a field leaves it unchanged;
+        sending `null` for `description` or `icon_url` clears it.
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '../schemas/nest/nest-update-request.yaml'
+      responses:
+        '200':
+          description: Updated nest metadata.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+            Huginn-Spec-Version:
+              $ref: '#/components/headers/SpecVersion'
+          content:
+            application/json:
+              schema:
+                $ref: '../schemas/nest/summary.yaml'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/v1/users/@me:
+    get:
+      tags:
+        - Users
+      operationId: getCurrentUser
+      summary: Fetch the authenticated user's profile
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: The authenticated user's profile.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+            Huginn-Spec-Version:
+              $ref: '#/components/headers/SpecVersion'
+          content:
+            application/json:
+              schema:
+                $ref: '../schemas/nest/user-profile.yaml'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    patch:
+      tags:
+        - Users
+      operationId: updateCurrentUser
+      summary: Update the authenticated user's profile
+      description: |
+        Updates the display name or avatar of the authenticated user. Omitting a
+        field leaves it unchanged; sending `null` for `avatar_url` clears it.
+        Usernames and user IDs cannot be changed in v1.
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '../schemas/nest/user-update-request.yaml'
+      responses:
+        '200':
+          description: Updated profile.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+            Huginn-Spec-Version:
+              $ref: '#/components/headers/SpecVersion'
+          content:
+            application/json:
+              schema:
+                $ref: '../schemas/nest/user-profile.yaml'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/v1/users/{user_id}:
+    get:
+      tags:
+        - Users
+      operationId: getUserProfile
+      summary: Fetch a member's profile
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/UserId'
+      responses:
+        '200':
+          description: The user's profile in this nest.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+            Huginn-Spec-Version:
+              $ref: '#/components/headers/SpecVersion'
+          content:
+            application/json:
+              schema:
+                $ref: '../schemas/nest/user-profile.yaml'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/v1/nest/roles:
+    get:
+      tags:
+        - Roles
+      operationId: listRoles
+      summary: List nest roles
+      description: Returns roles ordered by descending position.
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: A page of roles.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+            Huginn-Spec-Version:
+              $ref: '#/components/headers/SpecVersion'
+          content:
+            application/json:
+              schema:
+                $ref: '../schemas/nest/role-list-response.yaml'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    post:
+      tags:
+        - Roles
+      operationId: createRole
+      summary: Create a role
+      description: Requires `MANAGE_ROLES` and sufficient role hierarchy.
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '../schemas/nest/role-create-request.yaml'
+      responses:
+        '201':
+          description: Role created.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+            Huginn-Spec-Version:
+              $ref: '#/components/headers/SpecVersion'
+          content:
+            application/json:
+              schema:
+                $ref: '../schemas/nest/role.yaml'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/v1/nest/roles/{role_id}:
+    patch:
+      tags:
+        - Roles
+      operationId: updateRole
+      summary: Update a role
+      description: |
+        Requires `MANAGE_ROLES` and sufficient role hierarchy. The default
+        `@everyone` role cannot be renamed, deleted, or moved below other roles.
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/RoleId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '../schemas/nest/role-update-request.yaml'
+      responses:
+        '200':
+          description: Updated role.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+            Huginn-Spec-Version:
+              $ref: '#/components/headers/SpecVersion'
+          content:
+            application/json:
+              schema:
+                $ref: '../schemas/nest/role.yaml'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    delete:
+      tags:
+        - Roles
+      operationId: deleteRole
+      summary: Delete a role
+      description: |
+        Requires `MANAGE_ROLES` and sufficient role hierarchy. The default
+        `@everyone` role cannot be deleted and returns `409 conflict`.
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/RoleId'
+      responses:
+        '204':
+          description: Role deleted or already absent.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+            Huginn-Spec-Version:
+              $ref: '#/components/headers/SpecVersion'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/v1/nest/members:
+    get:
+      tags:
+        - Members
+      operationId: listMembers
+      summary: List nest members
+      description: Returns members ordered by join time.
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: A page of members.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+            Huginn-Spec-Version:
+              $ref: '#/components/headers/SpecVersion'
+          content:
+            application/json:
+              schema:
+                $ref: '../schemas/nest/member-list-response.yaml'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/v1/nest/members/{user_id}:
+    get:
+      tags:
+        - Members
+      operationId: getMember
+      summary: Fetch one nest member
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/UserId'
+      responses:
+        '200':
+          description: The member.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+            Huginn-Spec-Version:
+              $ref: '#/components/headers/SpecVersion'
+          content:
+            application/json:
+              schema:
+                $ref: '../schemas/nest/member.yaml'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    patch:
+      tags:
+        - Members
+      operationId: updateMember
+      summary: Update a member nickname
+      description: |
+        A member may update their own nickname. Updating another member's
+        nickname requires `MANAGE_ROLES` or `ADMINISTRATOR`.
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/UserId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '../schemas/nest/member-update-request.yaml'
+      responses:
+        '200':
+          description: Updated member.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+            Huginn-Spec-Version:
+              $ref: '#/components/headers/SpecVersion'
+          content:
+            application/json:
+              schema:
+                $ref: '../schemas/nest/member.yaml'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/v1/nest/retention:
+    get:
+      tags:
+        - Nest
+      operationId: getRetentionStatus
+      summary: Fetch retention status
+      description: Owner-only. Returns settings, message count, and worker times.
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Current retention status.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+            Huginn-Spec-Version:
+              $ref: '#/components/headers/SpecVersion'
+          content:
+            application/json:
+              schema:
+                $ref: '../schemas/nest/retention-status.yaml'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    patch:
+      tags:
+        - Nest
+      operationId: updateRetentionStatus
+      summary: Update retention settings
+      description: |
+        Owner-only. Applies a validated partial update immediately and returns
+        the new status. Enabling retention triggers reconciliation and a drain.
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '../schemas/nest/retention-update-request.yaml'
+      responses:
+        '200':
+          description: Updated retention status.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+            Huginn-Spec-Version:
+              $ref: '#/components/headers/SpecVersion'
+          content:
+            application/json:
+              schema:
+                $ref: '../schemas/nest/retention-status.yaml'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
 components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: opaque access token
+      description: |
+        Access token from `/api/v1/auth/verify` or `/api/v1/auth/register`.
+        Send it only in the `Authorization` header over HTTPS.
+  parameters:
+    UserId:
+      name: user_id
+      in: path
+      required: true
+      description: User ID with the usr_ prefix.
+      schema:
+        type: string
+        pattern: '^usr_[0-9A-HJKMNP-TV-Z]{26}$'
+    RoleId:
+      name: role_id
+      in: path
+      required: true
+      description: Role ID with the role_ prefix.
+      schema:
+        type: string
+        pattern: '^role_[0-9A-HJKMNP-TV-Z]{26}$'
+    Limit:
+      name: limit
+      in: query
+      required: false
+      description: Maximum number of items to return.
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 50
+    Cursor:
+      name: cursor
+      in: query
+      required: false
+      description: Opaque cursor from the previous page.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 2048
   headers:
     RequestId:
       description: Opaque request identifier for diagnostics.

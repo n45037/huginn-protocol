@@ -20,5 +20,9 @@
   ],
   "gateway_versions": [
     "1"
-  ]
+  ],
+  "limits": {
+    "message_length": 4000,
+    "attachment_mb": 25
+  }
 }

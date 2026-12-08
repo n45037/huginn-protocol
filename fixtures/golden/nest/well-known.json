@@ -23,5 +23,9 @@
     "media": true,
     "search": false,
     "flock_registration": true
+  },
+  "limits": {
+    "message_length": 4000,
+    "attachment_mb": 25
   }
 }

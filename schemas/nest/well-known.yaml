@@ -57,3 +57,5 @@ properties:
         maxLength: 2048
   features:
     $ref: ../common/features.yaml
+  limits:
+    $ref: ../common/limits.yaml
