@@ -10,7 +10,12 @@ info:
     HELLO, READY, HEARTBEAT, and DISPATCH, and receives IDENTIFY and
     HEARTBEAT. Messages are JSON text frames. Authentication happens in
     IDENTIFY, never in the WebSocket URL. Lifecycle, heartbeat, resume, and
-    close-code rules live in `docs/gateway.md`.
+    close-code rules live in `docs/gateway.md`. The dispatch event catalog,
+    including audience and retention semantics, lives in `docs/events.md`.
+
+    Each known event has its own message and payload schema. The generic
+    `dispatch` message remains the forward-compatible envelope for event types
+    a client does not know.
 
     All IDs, tokens, and hostnames in examples are test-only values.
   license:
@@ -47,6 +52,50 @@ channels:
         $ref: '#/components/messages/heartbeat'
       dispatch:
         $ref: '#/components/messages/dispatch'
+      messageCreate:
+        $ref: '#/components/messages/messageCreate'
+      messageUpdate:
+        $ref: '#/components/messages/messageUpdate'
+      messageDelete:
+        $ref: '#/components/messages/messageDelete'
+      reactionAdd:
+        $ref: '#/components/messages/reactionAdd'
+      reactionRemove:
+        $ref: '#/components/messages/reactionRemove'
+      typingStart:
+        $ref: '#/components/messages/typingStart'
+      messagesPruned:
+        $ref: '#/components/messages/messagesPruned'
+      roomCreate:
+        $ref: '#/components/messages/roomCreate'
+      roomUpdate:
+        $ref: '#/components/messages/roomUpdate'
+      roomDelete:
+        $ref: '#/components/messages/roomDelete'
+      channelCreate:
+        $ref: '#/components/messages/channelCreate'
+      channelUpdate:
+        $ref: '#/components/messages/channelUpdate'
+      channelDelete:
+        $ref: '#/components/messages/channelDelete'
+      memberAdd:
+        $ref: '#/components/messages/memberAdd'
+      memberUpdate:
+        $ref: '#/components/messages/memberUpdate'
+      memberRemove:
+        $ref: '#/components/messages/memberRemove'
+      roleCreate:
+        $ref: '#/components/messages/roleCreate'
+      roleUpdate:
+        $ref: '#/components/messages/roleUpdate'
+      roleDelete:
+        $ref: '#/components/messages/roleDelete'
+      presenceUpdate:
+        $ref: '#/components/messages/presenceUpdate'
+      voiceState:
+        $ref: '#/components/messages/voiceState'
+      voiceSpeaking:
+        $ref: '#/components/messages/voiceSpeaking'
 operations:
   sendHello:
     action: send
@@ -87,9 +136,33 @@ operations:
     action: send
     channel:
       $ref: '#/channels/gateway'
-    summary: Gateway dispatches a sequenced event.
+    summary: >-
+      Gateway dispatches a sequenced event. The generic envelope remains valid
+      for unknown event types; known events use their specific message.
     messages:
       - $ref: '#/channels/gateway/messages/dispatch'
+      - $ref: '#/channels/gateway/messages/messageCreate'
+      - $ref: '#/channels/gateway/messages/messageUpdate'
+      - $ref: '#/channels/gateway/messages/messageDelete'
+      - $ref: '#/channels/gateway/messages/reactionAdd'
+      - $ref: '#/channels/gateway/messages/reactionRemove'
+      - $ref: '#/channels/gateway/messages/typingStart'
+      - $ref: '#/channels/gateway/messages/messagesPruned'
+      - $ref: '#/channels/gateway/messages/roomCreate'
+      - $ref: '#/channels/gateway/messages/roomUpdate'
+      - $ref: '#/channels/gateway/messages/roomDelete'
+      - $ref: '#/channels/gateway/messages/channelCreate'
+      - $ref: '#/channels/gateway/messages/channelUpdate'
+      - $ref: '#/channels/gateway/messages/channelDelete'
+      - $ref: '#/channels/gateway/messages/memberAdd'
+      - $ref: '#/channels/gateway/messages/memberUpdate'
+      - $ref: '#/channels/gateway/messages/memberRemove'
+      - $ref: '#/channels/gateway/messages/roleCreate'
+      - $ref: '#/channels/gateway/messages/roleUpdate'
+      - $ref: '#/channels/gateway/messages/roleDelete'
+      - $ref: '#/channels/gateway/messages/presenceUpdate'
+      - $ref: '#/channels/gateway/messages/voiceState'
+      - $ref: '#/channels/gateway/messages/voiceSpeaking'
 components:
   messages:
     hello:
@@ -109,7 +182,7 @@ components:
     ready:
       name: READY
       title: READY
-      summary: Returns the authenticated user and resume state.
+      summary: Returns the authenticated user, session, and resume state.
       contentType: application/json
       payload:
         $ref: '../schemas/gateway/ready.yaml'
@@ -123,7 +196,183 @@ components:
     dispatch:
       name: DISPATCH
       title: DISPATCH
-      summary: Sequenced event envelope.
+      summary: Generic sequenced event envelope for any event type.
       contentType: application/json
       payload:
         $ref: '../schemas/gateway/dispatch.yaml'
+    messageCreate:
+      name: message.create
+      title: message.create
+      summary: A new message was committed in a channel.
+      contentType: application/json
+      payload:
+        $ref: '../schemas/gateway/events/message-create.yaml'
+      x-event-type: message.create
+    messageUpdate:
+      name: message.update
+      title: message.update
+      summary: A message was edited; the payload is the full replacement.
+      contentType: application/json
+      payload:
+        $ref: '../schemas/gateway/events/message-update.yaml'
+      x-event-type: message.update
+    messageDelete:
+      name: message.delete
+      title: message.delete
+      summary: A message was deleted from a channel.
+      contentType: application/json
+      payload:
+        $ref: '../schemas/gateway/events/message-delete.yaml'
+      x-event-type: message.delete
+    reactionAdd:
+      name: reaction.add
+      title: reaction.add
+      summary: A member added a reaction; carries the new count.
+      contentType: application/json
+      payload:
+        $ref: '../schemas/gateway/events/reaction-add.yaml'
+      x-event-type: reaction.add
+    reactionRemove:
+      name: reaction.remove
+      title: reaction.remove
+      summary: A member removed a reaction; the count may be zero.
+      contentType: application/json
+      payload:
+        $ref: '../schemas/gateway/events/reaction-remove.yaml'
+      x-event-type: reaction.remove
+    typingStart:
+      name: typing.start
+      title: typing.start
+      summary: A member is typing until the supplied expiry time.
+      contentType: application/json
+      payload:
+        $ref: '../schemas/gateway/events/typing-start.yaml'
+      x-event-type: typing.start
+    messagesPruned:
+      name: messages.pruned
+      title: messages.pruned
+      summary: Retention deleted old messages in a channel batch.
+      contentType: application/json
+      payload:
+        $ref: '../schemas/gateway/events/messages-pruned.yaml'
+      x-event-type: messages.pruned
+    roomCreate:
+      name: room.create
+      title: room.create
+      summary: A room was created.
+      contentType: application/json
+      payload:
+        $ref: '../schemas/gateway/events/room-create.yaml'
+      x-event-type: room.create
+    roomUpdate:
+      name: room.update
+      title: room.update
+      summary: A room was renamed or reordered.
+      contentType: application/json
+      payload:
+        $ref: '../schemas/gateway/events/room-update.yaml'
+      x-event-type: room.update
+    roomDelete:
+      name: room.delete
+      title: room.delete
+      summary: A room and all of its channels were deleted.
+      contentType: application/json
+      payload:
+        $ref: '../schemas/gateway/events/room-delete.yaml'
+      x-event-type: room.delete
+    channelCreate:
+      name: channel.create
+      title: channel.create
+      summary: A channel was created and is visible to the recipient.
+      contentType: application/json
+      payload:
+        $ref: '../schemas/gateway/events/channel-create.yaml'
+      x-event-type: channel.create
+    channelUpdate:
+      name: channel.update
+      title: channel.update
+      summary: A channel was renamed, reordered, or retyped.
+      contentType: application/json
+      payload:
+        $ref: '../schemas/gateway/events/channel-update.yaml'
+      x-event-type: channel.update
+    channelDelete:
+      name: channel.delete
+      title: channel.delete
+      summary: A channel was deleted.
+      contentType: application/json
+      payload:
+        $ref: '../schemas/gateway/events/channel-delete.yaml'
+      x-event-type: channel.delete
+    memberAdd:
+      name: member.add
+      title: member.add
+      summary: A member joined the nest.
+      contentType: application/json
+      payload:
+        $ref: '../schemas/gateway/events/member-add.yaml'
+      x-event-type: member.add
+    memberUpdate:
+      name: member.update
+      title: member.update
+      summary: A member's nickname, roles, or timeout changed.
+      contentType: application/json
+      payload:
+        $ref: '../schemas/gateway/events/member-update.yaml'
+      x-event-type: member.update
+    memberRemove:
+      name: member.remove
+      title: member.remove
+      summary: A member left or was removed from the nest.
+      contentType: application/json
+      payload:
+        $ref: '../schemas/gateway/events/member-remove.yaml'
+      x-event-type: member.remove
+    roleCreate:
+      name: role.create
+      title: role.create
+      summary: A role was created.
+      contentType: application/json
+      payload:
+        $ref: '../schemas/gateway/events/role-create.yaml'
+      x-event-type: role.create
+    roleUpdate:
+      name: role.update
+      title: role.update
+      summary: A role's name, color, permissions, or position changed.
+      contentType: application/json
+      payload:
+        $ref: '../schemas/gateway/events/role-update.yaml'
+      x-event-type: role.update
+    roleDelete:
+      name: role.delete
+      title: role.delete
+      summary: A role was deleted.
+      contentType: application/json
+      payload:
+        $ref: '../schemas/gateway/events/role-delete.yaml'
+      x-event-type: role.delete
+    presenceUpdate:
+      name: presence.update
+      title: presence.update
+      summary: A member's presence state changed.
+      contentType: application/json
+      payload:
+        $ref: '../schemas/gateway/events/presence-update.yaml'
+      x-event-type: presence.update
+    voiceState:
+      name: voice.state
+      title: voice.state
+      summary: A member joined, left, or changed voice state.
+      contentType: application/json
+      payload:
+        $ref: '../schemas/gateway/events/voice-state.yaml'
+      x-event-type: voice.state
+    voiceSpeaking:
+      name: voice.speaking
+      title: voice.speaking
+      summary: A member started or stopped speaking.
+      contentType: application/json
+      payload:
+        $ref: '../schemas/gateway/events/voice-speaking.yaml'
+      x-event-type: voice.speaking

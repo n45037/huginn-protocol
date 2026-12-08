@@ -156,6 +156,16 @@ add and remove the authenticated member's reaction.
 
 ## 8. Gateway events
 
-Message, reaction, and attachment changes produce gateway dispatches. Concrete
-event payloads are added with the gateway event schemas; until then, clients
-must ignore event types they do not know and still advance their sequence.
+Message, reaction, attachment, and typing changes produce gateway dispatches.
+The canonical payloads and audience rules are in [`events.md`](events.md):
+`message.create`, `message.update`, `message.delete`, `reaction.add`,
+`reaction.remove`, `typing.start`, and `messages.pruned`.
+
+- `message.create` and `message.update` carry the same `Message` object as the
+  REST API. `message.update` is a full replacement, not a patch.
+- The gateway sends channel events only to members with `VIEW_CHANNEL`.
+- A message delete removes its reactions, mentions, and attachments; no separate
+  reaction events are emitted for it.
+- Attachment changes are carried by the owning message event. v1 has no
+  standalone attachment event.
+- Clients must ignore unknown events and still advance their sequence.

@@ -4,9 +4,11 @@ Status: draft, gateway v1. This document is the canonical catalog of
 `DISPATCH` event types. Schemas define the bytes; this document defines
 sequencing, authorization, fan-out, and the meaning of each event.
 
-The envelope schema is `../schemas/gateway/dispatch.yaml`. Lifecycle,
-heartbeat, resume, and close-code rules live in [`gateway.md`](gateway.md).
-Shared REST conventions live in [`conventions.md`](conventions.md).
+The envelope schema is
+[`../schemas/gateway/dispatch.yaml`](../schemas/gateway/dispatch.yaml).
+Lifecycle, heartbeat, resume, and close-code rules live in
+[`gateway.md`](gateway.md). Shared REST conventions live in
+[`conventions.md`](conventions.md).
 
 All IDs, tokens, and hostnames in examples are test-only values.
 
@@ -142,8 +144,34 @@ the client must check their timestamps or flags rather than assuming freshness.
 | `voice.speaking` | `{channel_id, user_id, speaking}` | channel viewers | A member started or stopped speaking |
 
 The data column names the payload shape. Exact limits and patterns are in the
-schema for each event under `../schemas/gateway/events/`. Sections below define
-behavior the schema cannot express.
+schema for each event. Sections below define behavior the schema cannot express.
+
+### 6.1 Schema map
+
+| Event | Schema |
+|---|---|
+| `message.create` | [`message-create.yaml`](../schemas/gateway/events/message-create.yaml) |
+| `message.update` | [`message-update.yaml`](../schemas/gateway/events/message-update.yaml) |
+| `message.delete` | [`message-delete.yaml`](../schemas/gateway/events/message-delete.yaml) |
+| `reaction.add` | [`reaction-add.yaml`](../schemas/gateway/events/reaction-add.yaml) |
+| `reaction.remove` | [`reaction-remove.yaml`](../schemas/gateway/events/reaction-remove.yaml) |
+| `typing.start` | [`typing-start.yaml`](../schemas/gateway/events/typing-start.yaml) |
+| `messages.pruned` | [`messages-pruned.yaml`](../schemas/gateway/events/messages-pruned.yaml) |
+| `room.create` | [`room-create.yaml`](../schemas/gateway/events/room-create.yaml) |
+| `room.update` | [`room-update.yaml`](../schemas/gateway/events/room-update.yaml) |
+| `room.delete` | [`room-delete.yaml`](../schemas/gateway/events/room-delete.yaml) |
+| `channel.create` | [`channel-create.yaml`](../schemas/gateway/events/channel-create.yaml) |
+| `channel.update` | [`channel-update.yaml`](../schemas/gateway/events/channel-update.yaml) |
+| `channel.delete` | [`channel-delete.yaml`](../schemas/gateway/events/channel-delete.yaml) |
+| `member.add` | [`member-add.yaml`](../schemas/gateway/events/member-add.yaml) |
+| `member.update` | [`member-update.yaml`](../schemas/gateway/events/member-update.yaml) |
+| `member.remove` | [`member-remove.yaml`](../schemas/gateway/events/member-remove.yaml) |
+| `role.create` | [`role-create.yaml`](../schemas/gateway/events/role-create.yaml) |
+| `role.update` | [`role-update.yaml`](../schemas/gateway/events/role-update.yaml) |
+| `role.delete` | [`role-delete.yaml`](../schemas/gateway/events/role-delete.yaml) |
+| `presence.update` | [`presence-update.yaml`](../schemas/gateway/events/presence-update.yaml) |
+| `voice.state` | [`voice-state.yaml`](../schemas/gateway/events/voice-state.yaml) |
+| `voice.speaking` | [`voice-speaking.yaml`](../schemas/gateway/events/voice-speaking.yaml) |
 
 ## 7. Message and reaction events
 
@@ -169,6 +197,37 @@ object returned by the REST API. They are not a second representation.
 - The author's `nonce` is never echoed in gateway events. Clients reconcile an
   optimistic send through the REST response or a later retry with the same
   nonce.
+
+Example (test-only values):
+
+```json
+{
+  "op": "DISPATCH",
+  "seq": 42,
+  "d": {
+    "event": "message.create",
+    "data": {
+      "id": "msg_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+      "channel_id": "chn_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+      "author": {
+        "id": "usr_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+        "display_name": "Ada Example",
+        "avatar_url": null,
+        "created_at": "2026-12-08T12:00:00.000Z"
+      },
+      "content": "Hello from the gateway fixture.",
+      "embeds": [],
+      "attachments": [],
+      "reactions": [],
+      "mentions": [],
+      "reply_to": null,
+      "mention_everyone": false,
+      "created_at": "2026-12-08T12:00:00.000Z",
+      "edited_at": null
+    }
+  }
+}
+```
 
 ## 8. Typing events
 
@@ -204,6 +263,23 @@ per message.
   `messages.pruned` to coalesce batches.
 - Read-state fallbacks and reply references follow
   [`retention.md`](retention.md) and [`messages.md`](messages.md).
+
+Example (test-only values):
+
+```json
+{
+  "op": "DISPATCH",
+  "seq": 48,
+  "d": {
+    "event": "messages.pruned",
+    "data": {
+      "channel_id": "chn_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+      "before_message_id": "msg_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+      "deleted_count": 250
+    }
+  }
+}
+```
 
 Retention is off by default. When it is disabled, no `messages.pruned` events
 are emitted.

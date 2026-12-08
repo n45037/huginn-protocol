@@ -75,10 +75,13 @@ The limit is global, not per channel. `batch_size` MUST NOT exceed
 
 ## 6. Events and observability
 
-Each eviction batch emits at most one `MESSAGES_PRUNED` dispatch per affected
-channel, never one event per message. The event payload is added with the
-gateway event schemas; until then, clients must ignore it like any unknown
-event.
+Each eviction batch emits at most one `messages.pruned` dispatch per affected
+channel, never one event per message. The payload is
+`{channel_id, before_message_id, deleted_count}`; a null `before_message_id`
+clears the channel cache, otherwise it is the oldest surviving message after
+the batch. See [`events.md`](events.md) for the payload schema and client
+rules. The uppercase `MESSAGES_PRUNED` label used in planning notes is
+descriptive, not a wire event name.
 
 Recommended metrics:
 
